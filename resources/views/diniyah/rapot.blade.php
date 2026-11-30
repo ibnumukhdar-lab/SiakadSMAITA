@@ -13,7 +13,6 @@
 
     $L = fn (string $kunci, string $bagian = 'arab') => DiniyahArab::label($kunci, $bagian);
     $s = $siswa;
-    $namaSekolah = $pengaturan->nama_sekolah ?? 'SMA IT Arafah';
     $daftarNilai = $nilai['baris'];
 @endphp
 <!DOCTYPE html>
@@ -60,7 +59,6 @@
         .ttd .peran-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
         .ttd .ruang { height: 62px; }
         .ttd .nama { font-weight: 800; font-size: 12.5px; border-top: 1px solid #94a3b8; padding-top: 3px; }
-        .kaki { margin-top: 16px; font-size: 9px; font-weight: 600; color: #94a3b8; border-top: 1px solid #cbd5e1; padding-top: 8px; }
         /* Layar kecil (HP): rapor tetap terbaca tanpa geser ke samping.
            Cetak tetap A4 (lihat @media print di bawah). */
         @media (max-width: 640px) {
@@ -102,7 +100,6 @@
             .ttd .peran-id { font-size: 8px; }
             .ttd .ruang { height: 26px; }
             .ttd .nama { font-size: 11px; }
-            .kaki { margin-top: 8px; font-size: 8.5px; }
             @page { size: A4; margin: 12mm; }
         }
     </style>
@@ -249,9 +246,6 @@
         </div>
     </div>
 
-    <p class="kaki">
-        Dihasilkan otomatis dari SIAKAD {{ $namaSekolah }} · {{ now()->locale('id')->translatedFormat('d F Y') }} · nilai akhir per mata pelajaran, rekap kehadiran dari absensi pertemuan.
-    </p>
 </div>
 </body>
 </html>
