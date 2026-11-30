@@ -23,13 +23,16 @@ use Illuminate\Support\Facades\DB;
  */
 class DiniyahMapelController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $periode = DiniyahPeriode::aktifSekarang();
 
         $mapel = DiniyahMapel::with('kelas')->orderBy('urutan')->orderBy('nama')->get();
 
         $daftarKelas = $this->daftarKelas();
+
+        // ?ubah=<id> → formulir di atas dipakai untuk menyunting mapel itu.
+        $ubah = (int) $request->input('ubah') > 0 ? DiniyahMapel::find((int) $request->input('ubah')) : null;
 
         $ringkas = $mapel->map(function ($m) use ($periode) {
             $santri = $m->santriIds();
@@ -47,6 +50,7 @@ class DiniyahMapelController extends Controller
             'periode'     => $periode,
             'daftarKelas' => $daftarKelas,
             'daftarGuru'  => $this->daftarGuru(),
+            'ubah'        => $ubah,
         ]);
     }
 
@@ -69,7 +73,7 @@ class DiniyahMapelController extends Controller
         $mapel->update($data['mapel']);
         $this->simpanKelas($mapel, $data['kelas']);
 
-        return back()->with('success', 'Mata pelajaran "' . $mapel->nama . '" diperbarui.');
+        return redirect()->route('diniyah.mapel')->with('success', 'Mata pelajaran "' . $mapel->nama . '" diperbarui.');
     }
 
     /** Aktif/nonaktifkan mapel (tidak dihapus supaya nilai lama tetap utuh). */

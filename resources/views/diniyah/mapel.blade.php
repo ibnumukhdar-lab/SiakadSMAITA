@@ -8,17 +8,31 @@
                 'tab' => 'mapel',
             ])
 
-            <div class="dk-kartu">
-                <h2>Tambah mata pelajaran</h2>
-                <form method="POST" action="{{ route('diniyah.mapel.simpan') }}" class="dk-kisi dua">
+            <div class="dk-kartu" id="form-mapel">
+                <h2>
+                    {{ $ubah ? 'Ubah mata pelajaran — ' . $ubah->nama : 'Tambah mata pelajaran' }}
+                    @if($ubah)
+                        <span class="dk-ket">Nilai &amp; absensi yang sudah ada tidak dihapus. Perubahan kelas berlaku untuk daftar santri berikutnya.</span>
+                    @endif
+                </h2>
+
+                @php
+                    $nilaiKelas = old('kelas', $ubah ? $ubah->daftarKelas() : []);
+                @endphp
+
+                <form method="POST" action="{{ $ubah ? route('diniyah.mapel.perbarui', $ubah->id) : route('diniyah.mapel.simpan') }}" class="dk-kisi dua">
                     @csrf
+                    @if($ubah)
+                        @method('PUT')
+                        <input type="hidden" name="status" value="{{ $ubah->status }}">
+                    @endif
                     <label class="dk-lbl">
                         <span>Nama mata pelajaran</span>
-                        <input name="nama" required value="{{ old('nama') }}" placeholder="mis. Bahasa Arab — Nahwu" class="dk-kendali">
+                        <input name="nama" required value="{{ old('nama', $ubah->nama ?? '') }}" placeholder="mis. Bahasa Arab — Nahwu" class="dk-kendali">
                     </label>
                     <label class="dk-lbl">
                         <span>Nama Arab (untuk rapor)</span>
-                        <input name="nama_arab" value="{{ old('nama_arab') }}" dir="rtl" placeholder="النحو" class="dk-kendali dk-arab">
+                        <input name="nama_arab" value="{{ old('nama_arab', $ubah->nama_arab ?? '') }}" dir="rtl" placeholder="النحو" class="dk-kendali dk-arab">
                     </label>
 
                     <div class="dk-lebar">
@@ -27,7 +41,7 @@
                             <div class="dk-baris-kendali">
                                 @foreach($daftarKelas as $namaKelas => $jumlah)
                                     <label class="dk-cip">
-                                        <input type="checkbox" name="kelas[]" value="{{ $namaKelas }}">
+                                        <input type="checkbox" name="kelas[]" value="{{ $namaKelas }}" @checked(in_array($namaKelas, (array) $nilaiKelas, true))>
                                         <span style="text-transform:none; letter-spacing:0; color:inherit; font-size:12.5px; margin:0; font-weight:700">{{ $namaKelas }}</span>
                                         <span style="color:#94a3b8; font-weight:700">({{ $jumlah }})</span>
                                     </label>
@@ -45,15 +59,15 @@
                             <select name="guru_id" class="dk-kendali">
                                 <option value="">— pilih dari daftar guru —</option>
                                 @foreach($daftarGuru as $g)
-                                    <option value="{{ $g->id }}" @selected(old('guru_id') == $g->id)>{{ $g->name }}@if($g->nipa) · {{ $g->nipa }}@endif</option>
+                                    <option value="{{ $g->id }}" @selected(old('guru_id', $ubah->guru_id ?? null) == $g->id)>{{ $g->name }}@if($g->nipa) · {{ $g->nipa }}@endif</option>
                                 @endforeach
                             </select>
                         </label>
                         <label class="dk-lbl" style="margin-top:10px">
                             <span>Atau ketik manual (bila bukan pengguna SIAKAD)</span>
                             <div class="dk-baris-kendali">
-                                <input name="guru_nama" value="{{ old('guru_nama') }}" placeholder="Nama guru" class="dk-kendali" style="flex:1 1 180px">
-                                <input name="guru_nipa" value="{{ old('guru_nipa') }}" placeholder="NIPA (opsional)" class="dk-kendali" style="flex:0 1 150px">
+                                <input name="guru_nama" value="{{ old('guru_nama', $ubah->guru_nama ?? '') }}" placeholder="Nama guru" class="dk-kendali" style="flex:1 1 180px">
+                                <input name="guru_nipa" value="{{ old('guru_nipa', $ubah->guru_nipa ?? '') }}" placeholder="NIPA (opsional)" class="dk-kendali" style="flex:0 1 150px">
                             </div>
                         </label>
                     </div>
@@ -61,16 +75,19 @@
                     <div class="dk-kisi dua" style="grid-template-columns:1fr; gap:12px">
                         <label class="dk-lbl">
                             <span>Jam pelajaran / pekan</span>
-                            <input name="jp_pekan" type="number" min="1" max="20" value="{{ old('jp_pekan') }}" class="dk-kendali">
+                            <input name="jp_pekan" type="number" min="1" max="20" value="{{ old('jp_pekan', $ubah->jp_pekan ?? '') }}" class="dk-kendali">
                         </label>
                         <label class="dk-lbl">
                             <span>Urutan di rapor</span>
-                            <input name="urutan" type="number" min="0" max="999" value="{{ old('urutan', 0) }}" class="dk-kendali">
+                            <input name="urutan" type="number" min="0" max="999" value="{{ old('urutan', $ubah->urutan ?? 0) }}" class="dk-kendali">
                         </label>
                     </div>
 
-                    <div class="dk-lebar">
-                        <button class="dk-tombol utama">Simpan mata pelajaran</button>
+                    <div class="dk-lebar dk-cari">
+                        <button class="dk-tombol utama">{{ $ubah ? 'Simpan perubahan' : 'Simpan mata pelajaran' }}</button>
+                        @if($ubah)
+                            <a href="{{ route('diniyah.mapel') }}" class="dk-tombol sekunder">Batal</a>
+                        @endif
                     </div>
                 </form>
             </div>
@@ -86,7 +103,7 @@
                                 <colgroup>
                                     <col><col style="width:110px"><col style="width:180px">
                                     <col style="width:56px"><col style="width:72px"><col style="width:92px">
-                                    <col style="width:92px"><col style="width:110px">
+                                    <col style="width:92px"><col style="width:180px">
                                 </colgroup>
                                 <thead>
                                     <tr>
@@ -113,10 +130,13 @@
                                                 <span style="display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid {{ $r->mapel->status === 'aktif' ? '#bbf7d0' : '#e2e8f0' }}; background:{{ $r->mapel->status === 'aktif' ? '#f0fdf4' : '#f8fafc' }}; color:{{ $r->mapel->status === 'aktif' ? '#166534' : '#475569' }}">{{ $r->mapel->status }}</span>
                                             </td>
                                             <td class="dk-kanan">
-                                                <form method="POST" action="{{ route('diniyah.mapel.status', $r->mapel->id) }}">
-                                                    @csrf @method('PATCH')
-                                                    <button class="dk-tombol polos">{{ $r->mapel->status === 'aktif' ? 'nonaktifkan' : 'aktifkan' }}</button>
-                                                </form>
+                                                <div class="dk-cari" style="justify-content:flex-end; gap:4px">
+                                                    <a href="{{ route('diniyah.mapel', ['ubah' => $r->mapel->id]) }}#form-mapel" class="dk-tombol polos" title="Ubah nama, kelas, guru, JP, urutan">✏️ ubah</a>
+                                                    <form method="POST" action="{{ route('diniyah.mapel.status', $r->mapel->id) }}">
+                                                        @csrf @method('PATCH')
+                                                        <button class="dk-tombol polos">{{ $r->mapel->status === 'aktif' ? 'nonaktifkan' : 'aktifkan' }}</button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -143,10 +163,13 @@
                                 </p>
                                 <div class="dk-baris-kendali" style="margin-top:10px; align-items:center; justify-content:space-between">
                                     <span style="display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid {{ $r->mapel->status === 'aktif' ? '#bbf7d0' : '#e2e8f0' }}; background:{{ $r->mapel->status === 'aktif' ? '#f0fdf4' : '#f8fafc' }}; color:{{ $r->mapel->status === 'aktif' ? '#166534' : '#475569' }}">{{ $r->mapel->status }}</span>
-                                    <form method="POST" action="{{ route('diniyah.mapel.status', $r->mapel->id) }}">
-                                        @csrf @method('PATCH')
-                                        <button class="dk-tombol sekunder">{{ $r->mapel->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                                    </form>
+                                    <div class="dk-cari">
+                                        <a href="{{ route('diniyah.mapel', ['ubah' => $r->mapel->id]) }}#form-mapel" class="dk-tombol sekunder">✏️ Ubah</a>
+                                        <form method="POST" action="{{ route('diniyah.mapel.status', $r->mapel->id) }}">
+                                            @csrf @method('PATCH')
+                                            <button class="dk-tombol sekunder">{{ $r->mapel->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

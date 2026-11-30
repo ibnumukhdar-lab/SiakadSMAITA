@@ -176,6 +176,59 @@ class DiniyahTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_mapel_yang_sudah_ada_bisa_disunting(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+        $this->siswa('Santri Kelas Sepuluh', 'X');
+        $this->siswa('Santri Kelas Sebelas', 'XI');
+
+        $mapel = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif', 'jp_pekan' => 1, 'urutan' => 2]);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => 'X']);
+
+        // Menu ubah membuka formulir yang sudah terisi data lama.
+        $this->actingAs($kepala)->get(route('diniyah.mapel', ['ubah' => $mapel->id]))
+            ->assertOk()
+            ->assertSee('Ubah mata pelajaran — Nahwu')
+            ->assertSee('value="Nahwu"', false)
+            ->assertSee('Simpan perubahan');
+
+        // Tombol ubah tersedia di daftar (desktop & kartu HP).
+        $this->actingAs($kepala)->get(route('diniyah.mapel'))
+            ->assertOk()
+            ->assertSee(route('diniyah.mapel', ['ubah' => $mapel->id]) . '#form-mapel', false);
+
+        $this->actingAs($kepala)->put(route('diniyah.mapel.perbarui', $mapel->id), [
+            'nama' => 'Nahwu Shorof',
+            'nama_arab' => 'النحو',
+            'kelas' => ['X', 'XI'],
+            'guru_nama' => 'Ustadz Baru',
+            'guru_nipa' => 'YMA. 0001 001',
+            'jp_pekan' => 2,
+            'urutan' => 5,
+            'status' => 'aktif',
+        ])->assertRedirect(route('diniyah.mapel'));
+
+        $mapel->refresh();
+        $this->assertSame('Nahwu Shorof', $mapel->nama);
+        $this->assertSame('النحو', $mapel->nama_arab);
+        $this->assertSame(2, $mapel->jp_pekan);
+        $this->assertSame(5, $mapel->urutan);
+        $this->assertSame(['X', 'XI'], $mapel->daftarKelas());
+        $this->assertSame('Ustadz Baru', $mapel->guruTampil());
+
+        // Menyunting tidak boleh diam-diam mengaktifkan kembali mapel nonaktif.
+        $mapel->update(['status' => 'nonaktif']);
+
+        $this->actingAs($kepala)->put(route('diniyah.mapel.perbarui', $mapel->id), [
+            'nama' => 'Nahwu Shorof',
+            'kelas' => ['X'],
+            'status' => 'nonaktif',
+        ])->assertRedirect();
+
+        $this->assertSame('nonaktif', $mapel->fresh()->status);
+    }
+
     // =================================================================
     //  2. Nilai: musyrif mengisi, guru pengampu mengoreksi
     // =================================================================
