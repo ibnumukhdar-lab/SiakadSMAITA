@@ -98,6 +98,62 @@ class DiniyahJadwalController extends Controller
     }
 
     /**
+     * Isi jadwal BORONGAN: satu kiriman untuk banyak mapel sekaligus,
+     * supaya Kepala Diniyah tidak menekan "Tambah slot" puluhan kali.
+     */
+    public function borongan(Request $request)
+    {
+        $data = $request->validate([
+            'mapel_id'   => 'required|array|min:1',
+            'mapel_id.*' => 'integer|exists:diniyah_mapels,id',
+            'hari'       => 'nullable|array',
+            'hari.*'     => 'nullable|integer|between:1,7',
+            'jam_ke'     => 'nullable|array',
+            'jam_ke.*'   => 'nullable|integer|between:1,20',
+        ]);
+
+        $mapelDiisi = [];
+        $baru = 0;
+        $sudah = 0;
+
+        DB::transaction(function () use ($data, &$mapelDiisi, &$baru, &$sudah) {
+            foreach ($data['mapel_id'] as $i => $mapelId) {
+                $hari = $data['hari'][$i] ?? null;
+                $jam = $data['jam_ke'][$i] ?? null;
+
+                if (! $hari || ! $jam) {
+                    continue;
+                }
+
+                $jadwal = DiniyahJadwal::firstOrCreate([
+                    'mapel_id' => (int) $mapelId,
+                    'hari'     => (int) $hari,
+                    'jam_ke'   => (int) $jam,
+                ]);
+
+                $mapelDiisi[(int) $mapelId] = true;
+                $jadwal->wasRecentlyCreated ? $baru++ : $sudah++;
+            }
+        });
+
+        foreach (array_keys($mapelDiisi) as $mapelId) {
+            $this->samakanJp($mapelId);
+        }
+
+        if ($baru === 0 && $sudah === 0) {
+            return back()->with('error', 'Belum ada baris yang diisi. Pilih hari dan jam ke untuk mapel yang mau dijadwalkan.');
+        }
+
+        $pesan = 'Jadwal borongan tersimpan: ' . $baru . ' slot baru';
+
+        if ($sudah > 0) {
+            $pesan .= ', ' . $sudah . ' sudah ada sebelumnya';
+        }
+
+        return back()->with('success', $pesan . '. Tekan "Susun / perbarui pertemuan semester" agar pertemuan nyata dibuat.');
+    }
+
+    /**
      * Susun pertemuan semester dari jadwal × kalender (tanpa hari libur).
      * Pertemuan yang sudah ada (termasuk yang manual) dibiarkan apa adanya.
      */

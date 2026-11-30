@@ -796,4 +796,31 @@ class DiniyahTest extends TestCase
         $this->actingAs($this->musyrif())->get(route('diniyah.jadwal'))->assertForbidden();
         $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.jadwal'))->assertOk();
     }
+
+    public function test_isi_jadwal_borongan_sekaligus(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+
+        $nahwu = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif']);
+        $fiqih = DiniyahMapel::create(['nama' => 'Fiqih', 'status' => 'aktif']);
+
+        $kirim = [
+            'mapel_id' => [$nahwu->id => $nahwu->id, $fiqih->id => $fiqih->id],
+            'hari'     => [$nahwu->id => 2, $fiqih->id => ''],
+            'jam_ke'   => [$nahwu->id => 3, $fiqih->id => ''],
+        ];
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.borongan'), $kirim)->assertRedirect();
+
+        // Hanya baris yang diisi yang dibuat; JP/pekan ikut jumlah slot.
+        $this->assertSame(1, DiniyahJadwal::count());
+        $this->assertDatabaseHas('diniyah_jadwal', ['mapel_id' => $nahwu->id, 'hari' => 2, 'jam_ke' => 3]);
+        $this->assertSame(1, $nahwu->fresh()->jp_pekan);
+        $this->assertNull($fiqih->fresh()->jp_pekan);
+
+        // Dikirim ulang: tidak menambah slot kembar.
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.borongan'), $kirim)->assertSessionHas('success');
+        $this->assertSame(1, DiniyahJadwal::count());
+    }
 }

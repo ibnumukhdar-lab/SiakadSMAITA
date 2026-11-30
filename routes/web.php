@@ -448,6 +448,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('diniyah/jadwal', [App\Http\Controllers\DiniyahJadwalController::class, 'index'])->name('diniyah.jadwal');
             Route::post('diniyah/jadwal', [App\Http\Controllers\DiniyahJadwalController::class, 'store'])->name('diniyah.jadwal.simpan');
             Route::post('diniyah/jadwal/susun', [App\Http\Controllers\DiniyahJadwalController::class, 'susun'])->name('diniyah.jadwal.susun');
+            Route::post('diniyah/jadwal/borongan', [App\Http\Controllers\DiniyahJadwalController::class, 'borongan'])->name('diniyah.jadwal.borongan');
             Route::delete('diniyah/jadwal/{id}', [App\Http\Controllers\DiniyahJadwalController::class, 'destroy'])->where('id', '[0-9]+')->name('diniyah.jadwal.hapus');
         });
 

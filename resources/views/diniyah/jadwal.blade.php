@@ -60,9 +60,59 @@
                 @endif
             </div>
 
+            {{-- Isi jadwal borongan --}}
+            <div class="dk-kartu">
+                <h2>
+                    Isi jadwal sekaligus
+                    <span class="dk-ket">Isi hari &amp; jam untuk banyak mapel lalu simpan sekali. Baris yang dikosongkan dianggap belum dijadwalkan.</span>
+                </h2>
+
+                <form method="POST" action="{{ route('diniyah.jadwal.borongan') }}">
+                    @csrf
+                    @foreach($ringkas as $r)
+                        <div class="dk-item" style="margin-top:10px">
+                            <div style="min-width:0; flex:1 1 200px">
+                                <p style="margin:0; font-size:13.5px; font-weight:800; color:#1e293b">{{ $r->mapel->nama }}</p>
+                                <p class="dk-meta" style="margin:2px 0 0">
+                                    {{ implode(', ', $r->mapel->daftarKelas()) }}
+                                    @if($r->slot->isNotEmpty())
+                                        · {{ $r->slot->map(fn ($s) => $s->label())->implode('; ') }}
+                                    @endif
+                                </p>
+                            </div>
+                            <label class="dk-lbl" style="width:150px">
+                                <span>Hari</span>
+                                <select name="hari[{{ $r->mapel->id }}]" class="dk-kendali dk-kecil">
+                                    <option value="">— belum dijadwalkan —</option>
+                                    @foreach($hariList as $kode => $nama)
+                                        <option value="{{ $kode }}">{{ $nama }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="dk-lbl" style="width:110px">
+                                <span>Jam ke</span>
+                                <input type="number" name="jam_ke[{{ $r->mapel->id }}]" min="1" max="20" placeholder="—" class="dk-kendali dk-kecil">
+                            </label>
+                            <input type="hidden" name="mapel_id[{{ $r->mapel->id }}]" value="{{ $r->mapel->id }}">
+                        </div>
+                    @endforeach
+
+                    @if($ringkas->isEmpty())
+                        <div class="dk-kosong">Belum ada mata pelajaran aktif — tetapkan dulu di tab <strong>Mata Pelajaran</strong>.</div>
+                    @else
+                        <div class="dk-bar">
+                            <span class="dk-bantu" style="margin:0">{{ $ringkas->count() }} mata pelajaran · slot terisi: {{ $totalSlot }}</span>
+                            <div class="dk-cari">
+                                <button class="dk-tombol utama">Simpan jadwal sekaligus</button>
+                            </div>
+                        </div>
+                    @endif
+                </form>
+            </div>
+
             {{-- Tambah slot --}}
             <div class="dk-kartu">
-                <h2>Tambah slot jadwal</h2>
+                <h2>Tambah satu slot tambahan <span class="dk-ket">Dipakai bila satu mapel punya lebih dari satu pertemuan per pekan.</span></h2>
                 <form method="POST" action="{{ route('diniyah.jadwal.simpan') }}" class="dk-kisi empat">
                     @csrf
                     <label class="dk-lbl dk-span2">
