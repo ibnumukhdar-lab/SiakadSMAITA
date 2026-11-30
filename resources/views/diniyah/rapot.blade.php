@@ -150,7 +150,6 @@
                     <th>{{ $L('mapel') }}<span>Mata pelajaran</span></th>
                     <th style="width: 70px;">{{ $L('nilai') }}<span>Nilai</span></th>
                     <th style="width: 120px;">{{ $L('predikat') }}<span>Predikat</span></th>
-                    <th>{{ $L('catatan') }}<span>Catatan guru</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -168,11 +167,10 @@
                                 <span class="predikat-id">{{ DiniyahArab::predikatIndonesia($baris['nilai']) }}</span>
                             @endif
                         </td>
-                        <td style="font-size: 11.5px;">{{ $baris['catatan'] ?: '—' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="tengah" style="font-size: 12px; font-weight: 700; color: #64748b;">
+                        <td colspan="4" class="tengah" style="font-size: 12px; font-weight: 700; color: #64748b;">
                             Belum ada mata pelajaran diniyah untuk kelas {{ $s->kelas }}.
                         </td>
                     </tr>
@@ -180,7 +178,7 @@
                 <tr class="baris-jumlah">
                     <td colspan="2" class="arab" style="font-size: 15px; text-align: right;">{{ $L('jumlah') }}</td>
                     <td class="tengah angka">{{ $nilai['rata'] ?? '—' }}</td>
-                    <td colspan="2" class="predikat">
+                    <td class="predikat">
                         {{ $nilai['rata'] !== null ? DiniyahArab::predikatArab($nilai['rata']) : '—' }}
                         @if($nilai['rata'] !== null)
                             <span class="predikat-id">{{ DiniyahArab::predikatIndonesia($nilai['rata']) }}</span>
