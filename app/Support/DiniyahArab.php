@@ -48,6 +48,7 @@ class DiniyahArab
     /** Label tetap pada rapor: kunci => [arab, indonesia]. */
     public const LABEL = [
         'mapel'        => ['المادة الدراسية', 'Mata pelajaran'],
+        'hasil_belajar' => ['الحصول في الدراسة', 'Hasil belajar'],
         'nilai'        => ['الدرجة', 'Nilai'],
         'predikat'     => ['التقدير', 'Predikat'],
         'catatan'      => ['ملاحظة المدرّس', 'Catatan guru'],
