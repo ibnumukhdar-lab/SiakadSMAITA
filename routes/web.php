@@ -464,6 +464,14 @@ Route::middleware(['auth'])->group(function () {
             Route::get('diniyah/absensi', [App\Http\Controllers\DiniyahAbsensiController::class, 'index'])->name('diniyah.absensi');
             Route::post('diniyah/absensi/pertemuan', [App\Http\Controllers\DiniyahAbsensiController::class, 'simpanPertemuan'])->name('diniyah.absensi.pertemuan');
             Route::post('diniyah/absensi', [App\Http\Controllers\DiniyahAbsensiController::class, 'simpanAbsensi'])->name('diniyah.absensi.simpan');
+
+            // Rekap satu semester: seluruh pertemuan, pertemuan yang belum lengkap,
+            // dan koreksi per santri. Didaftarkan SEBELUM `rekap/{id}`.
+            Route::get('diniyah/absensi/rekap', [App\Http\Controllers\DiniyahAbsensiController::class, 'rekap'])->name('diniyah.absensi.rekap');
+            Route::get('diniyah/absensi/rekap/ekspor', [App\Http\Controllers\DiniyahAbsensiController::class, 'rekapEkspor'])->name('diniyah.absensi.rekap.ekspor');
+            Route::get('diniyah/absensi/rekap/{id}', [App\Http\Controllers\DiniyahAbsensiController::class, 'rekapSiswa'])->where('id', '[0-9]+')->name('diniyah.absensi.rekap.siswa');
+            Route::post('diniyah/absensi/rekap/{id}', [App\Http\Controllers\DiniyahAbsensiController::class, 'simpanRekapSiswa'])->where('id', '[0-9]+')->name('diniyah.absensi.rekap.simpan');
+            Route::post('diniyah/absensi/lengkapi', [App\Http\Controllers\DiniyahAbsensiController::class, 'isiCepat'])->name('diniyah.absensi.lengkapi');
         });
 
         // Rapor berbahasa Arab — semua pemegang buka-menu-diniyah boleh melihat;

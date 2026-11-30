@@ -38,6 +38,9 @@
                         Periode aktif: {{ $periode->label() }}@if(! $periode->terbuka) — <strong style="color:#b45309">masih tertutup, absensi tersimpan sebagai draf</strong>@endif
                     </p>
                 @endif
+                <p class="dk-bantu">
+                    <a href="{{ route('diniyah.absensi.rekap') }}" style="color:#1f3a5f; font-weight:800">Lihat rekap seluruh semester &amp; koreksi data →</a>
+                </p>
             </div>
 
             @if($terpilih)

@@ -12,6 +12,7 @@
         ['mapel',   'Mata Pelajaran', 'diniyah.mapel',   'kelola-mapel-diniyah'],
         ['periode', 'Periode',        'diniyah.periode', 'kelola-periode-diniyah'],
         ['absensi', 'Absensi',        'diniyah.absensi', 'absensi-diniyah'],
+        ['rekap',   'Rekap Semester', 'diniyah.absensi.rekap', 'absensi-diniyah'],
         ['nilai',   'Nilai',          'diniyah.nilai',   'nilai-diniyah'],
         ['rapor',   'Rapor',          'diniyah.rapor',   null],
     ];

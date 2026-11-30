@@ -419,4 +419,217 @@ class DiniyahTest extends TestCase
         $this->assertTrue($dua->fresh()->terbuka);
         $this->assertSame($dua->id, DiniyahPeriode::terbukaSekarang()->id);
     }
+
+    // =================================================================
+    //  6. Rekap semester: seluruh absensi, pertemuan terlewat, koreksi
+    // =================================================================
+
+    /** Menyiapkan periode + mapel kelas X + pertemuan; mengembalikan [periode, mapel, santri...]. */
+    private function bahanRekap(int $jumlahSantri = 2, int $jumlahPertemuan = 2): array
+    {
+        $periode = $this->periode();
+        $mapel = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif', 'urutan' => 1]);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => 'X']);
+
+        $santri = [];
+
+        for ($i = 1; $i <= $jumlahSantri; $i++) {
+            $santri[] = $this->siswa('Santri Rekap ' . $i, 'X');
+        }
+
+        $pertemuan = [];
+
+        for ($i = 1; $i <= $jumlahPertemuan; $i++) {
+            $pertemuan[] = DiniyahPertemuan::create([
+                'periode_id' => $periode->id,
+                'mapel_id' => $mapel->id,
+                'tanggal' => now()->subDays($i)->toDateString(),
+                'jam_ke' => $i,
+                'materi' => 'Materi ke-' . $i,
+            ]);
+        }
+
+        return [$periode, $mapel, $santri, $pertemuan];
+    }
+
+    public function test_rekap_semester_menampilkan_semua_pertemuan_dan_yang_belum_lengkap(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(2, 2);
+
+        // Pertemuan 1 lengkap, pertemuan 2 belum diisi sama sekali.
+        foreach ($santri as $s) {
+            DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $s->id, 'status' => 'hadir']);
+        }
+
+        $jawaban = $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.absensi.rekap'));
+
+        $jawaban->assertOk()
+            ->assertSee('Rekap Absensi Diniyah')
+            ->assertSee($pertemuan[1]->tanggal->format('d/m/Y'))
+            ->assertDontSee($pertemuan[0]->tanggal->format('d/m/Y'))
+            ->assertSee('Belum lengkap')
+            ->assertSee('Santri Rekap 1');
+
+        // Angka ringkasan: pertemuan tercatat 2, satu pertemuan belum lengkap.
+        $isi = $jawaban->getContent();
+        $this->assertStringContainsString('Belum lengkap', $isi);
+    }
+
+    public function test_pertemuan_belum_diisi_tidak_dihitung_alpa(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(1, 2);
+
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'hadir']);
+
+        // Hanya baris yang benar-benar disimpan; tidak ada alpa otomatis.
+        $this->assertDatabaseCount('diniyah_absensi', 1);
+        $this->assertDatabaseMissing('diniyah_absensi', ['siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+
+        $rekap = DiniyahAbsensi::rekapSiswa($santri[0]->id, $periode->id);
+        $this->assertSame(1, $rekap['total']);
+        $this->assertSame(0, $rekap['alpa']);
+
+        // Di halaman rekap santri itu tampil "1 dari 2" sebagai belum diisi.
+        $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.absensi.rekap'))
+            ->assertOk()
+            ->assertSee('1 dari 2');
+    }
+
+    public function test_musyrif_hanya_melihat_santri_binaan_di_rekap(): void
+    {
+        $this->peran(['Musyrif' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        $musyrif = $this->musyrif();
+        $kamar = $this->kamar($musyrif);
+        $periode = $this->periode();
+
+        $binaan = $this->siswa('Santri Binaan Saya', 'X');
+        $lain = $this->siswa('Santri Kamar Lain', 'X');
+
+        DB::table('asrama_members')->insert([
+            ['kamar_id' => $kamar->id, 'student_id' => $binaan->id, 'tanggal_masuk' => now()->toDateString()],
+        ]);
+
+        $mapel = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif']);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => 'X']);
+
+        DiniyahPertemuan::create([
+            'periode_id' => $periode->id,
+            'mapel_id' => $mapel->id,
+            'tanggal' => now()->toDateString(),
+            'jam_ke' => 1,
+        ]);
+
+        $this->actingAs($musyrif)->get(route('diniyah.absensi.rekap'))
+            ->assertOk()
+            ->assertSee('Santri Binaan Saya')
+            ->assertDontSee('Santri Kamar Lain');
+
+        // Rincian santri di luar kamar binaan ditolak.
+        $this->actingAs($musyrif)->get(route('diniyah.absensi.rekap.siswa', $lain->id))
+            ->assertForbidden();
+    }
+
+    public function test_koreksi_status_dan_hapus_catatan_dari_halaman_rekap_santri(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(1, 2);
+
+        $catatan = DiniyahAbsensi::create([
+            'pertemuan_id' => $pertemuan[0]->id,
+            'siswa_id' => $santri[0]->id,
+            'status' => 'alpa',
+        ]);
+
+        $kepala = $this->kepalaDiniyah();
+
+        $this->actingAs($kepala)
+            ->get(route('diniyah.absensi.rekap.siswa', $santri[0]->id))
+            ->assertOk()
+            ->assertSee('Rincian per pertemuan')
+            ->assertSee('belum diisi');
+
+        // Salah input: alpa → seharusnya sakit, sekaligus isi pertemuan kedua.
+        $this->actingAs($kepala)
+            ->post(route('diniyah.absensi.rekap.simpan', $santri[0]->id), [
+                'status' => [
+                    $pertemuan[0]->id => 'sakit',
+                    $pertemuan[1]->id => 'hadir',
+                ],
+                'keterangan' => [
+                    $pertemuan[0]->id => 'demam',
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('sakit', $catatan->fresh()->status);
+        $this->assertSame('demam', $catatan->fresh()->keterangan);
+        $this->assertDatabaseHas('diniyah_absensi', ['pertemuan_id' => $pertemuan[1]->id, 'siswa_id' => $santri[0]->id, 'status' => 'hadir']);
+
+        // Catatan yang salah bisa dikosongkan (kembali "belum diisi").
+        $this->actingAs($kepala)
+            ->post(route('diniyah.absensi.rekap.simpan', $santri[0]->id), [
+                'status' => [$pertemuan[0]->id => ''],
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('diniyah_absensi', ['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id]);
+        $this->assertDatabaseCount('diniyah_absensi', 1);
+    }
+
+    public function test_isi_cepat_melengkapi_tanpa_menimpa_dan_tanpa_duplikat(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(2, 1);
+
+        // Satu santri sudah tercatat alpa — jangan ditimpa menjadi hadir.
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+
+        $kepala = $this->kepalaDiniyah();
+
+        $this->actingAs($kepala)->post(route('diniyah.absensi.lengkapi'), [
+            'pertemuan_id' => $pertemuan[0]->id,
+            'status' => 'hadir',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('diniyah_absensi', 2);
+        $this->assertDatabaseHas('diniyah_absensi', ['siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+        $this->assertDatabaseHas('diniyah_absensi', ['siswa_id' => $santri[1]->id, 'status' => 'hadir']);
+
+        // Ditekan lagi: tidak menambah baris kembar.
+        $this->actingAs($kepala)->post(route('diniyah.absensi.lengkapi'), [
+            'pertemuan_id' => $pertemuan[0]->id,
+            'status' => 'hadir',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('diniyah_absensi', 2);
+    }
+
+    public function test_ekspor_rekap_csv(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(1, 1);
+
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'izin']);
+
+        $jawaban = $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.absensi.rekap.ekspor'));
+
+        $jawaban->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $jawaban->headers->get('Content-Type'));
+
+        $isi = $jawaban->getContent();
+        $this->assertStringContainsString('Nama santri,Kelas,Hadir,Sakit,Izin,Alpa', $isi);
+        $this->assertStringContainsString('Santri Rekap 1', $isi);
+        $this->assertStringContainsString(',0,0,1,0', $isi); // hadir 0, sakit 0, izin 1, alpa 0
+    }
+
+    public function test_tanpa_izin_absensi_tidak_bisa_membuka_rekap(): void
+    {
+        $this->peran(['Guru' => ['buka-menu-diniyah']]);
+        $guru = $this->guruPengampu();
+        $this->periode();
+
+        $this->actingAs($guru)->get(route('diniyah.absensi.rekap'))->assertForbidden();
+    }
 }

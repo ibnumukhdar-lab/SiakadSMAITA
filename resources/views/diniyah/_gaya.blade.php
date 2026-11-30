@@ -118,6 +118,26 @@
     }
     .dk-hitung { font-size: 12px; font-weight: 700; color: #475569; }
     .dk-cari { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* ---------- rekap absensi semester ---------- */
+    .dk-angka-baris { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 720px) { .dk-angka-baris { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .dk-angka { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #f8fafc; min-width: 0; }
+    .dk-angka b { display: block; font-size: 20px; font-weight: 800; color: #1e293b; line-height: 1.2; }
+    .dk-angka span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+    .dk-angka.ingat { background: #fff7ed; border-color: #fed7aa; }
+    .dk-angka.ingat b { color: #9a3412; }
+    .dk-angka.hijau { background: #f0fdf4; border-color: #bbf7d0; }
+    .dk-angka.hijau b { color: #15803d; }
+    .dk-cip-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .st-hadir { background: #dcfce7; color: #15803d; }
+    .st-sakit { background: #fef3c7; color: #b45309; }
+    .st-izin { background: #dbeafe; color: #1d4ed8; }
+    .st-alpa { background: #fee2e2; color: #b91c1c; }
+    .st-kosong { background: #f1f5f9; color: #64748b; }
+    .dk-persen { font-weight: 800; color: #1e293b; }
+    .dk-tautan-nama { color: #1f3a5f; font-weight: 800; text-decoration: none; }
+    .dk-tautan-nama:hover { text-decoration: underline; }
 </style>
 <script>
     /* Modul ini menampilkan tabel (layar lebar) DAN daftar kartu (HP) dengan nama
