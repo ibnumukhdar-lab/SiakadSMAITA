@@ -150,7 +150,7 @@
 
     {{-- A. NILAI PER MATA PELAJARAN --}}
     <div class="blok">
-        <h2><span class="nomor">١.</span>{{ $L('hasil_belajar') }}<span>Nilai mata pelajaran kajian diniyah</span></h2>
+        <h2><span class="nomor">أ.</span>{{ $L('hasil_belajar') }}<span>Nilai mata pelajaran kajian diniyah</span></h2>
 
         <table class="tabel">
             <thead>
@@ -200,7 +200,7 @@
 
     {{-- B. KEHADIRAN --}}
     <div class="blok">
-        <h2><span class="nomor">٢.</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
+        <h2><span class="nomor">ب.</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
 
         <div>
             <table class="tabel">

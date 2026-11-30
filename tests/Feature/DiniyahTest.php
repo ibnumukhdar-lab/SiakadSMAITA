@@ -391,6 +391,8 @@ class DiniyahTest extends TestCase
             ->assertSee('Ahmad Dahlan')                // nama latin
             ->assertSee('سجلّ الحضور والغياب', false)  // rekap kehadiran
             ->assertSee('الحصول في الدراسة', false)     // judul bagian 1 (hasil belajar)
+            ->assertSee('أ.', false)                   // penanda bagian: abjad, bukan angka
+            ->assertSee('ب.', false)
             ->assertSee('Izin')
 
             // Tanpa kop sekolah & tanpa tanda tangan Kepala Sekolah / wali santri:
