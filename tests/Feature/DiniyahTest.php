@@ -79,14 +79,14 @@ class DiniyahTest extends TestCase
         return $u;
     }
 
-    private function siswa(string $nama, string $kelas = 'X', ?string $namaArab = null): Siswa
+    private function siswa(string $nama, string $kelas = 'X', ?string $namaArab = null, string $jk = 'Laki-laki'): Siswa
     {
         return Siswa::create([
             'nama_lengkap' => $nama,
             'nama_arab' => $namaArab,
             'nisn' => (string) random_int(1000000000, 1999999999),
             'kelas' => $kelas,
-            'jk' => 'Laki-laki',
+            'jk' => $jk,
             'status' => 'Aktif',
             'ttl' => 'Sampit 1 Januari 2010',
         ]);
@@ -1042,5 +1042,93 @@ class DiniyahTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame(4, DiniyahAbsensi::count());
+    }
+
+    // =================================================================
+    //  MAPEL PUTRA / PUTRI — supaya rapor tidak menampilkan mapel dobel
+    // =================================================================
+
+    /** Bantu: satu mapel + kelas sasarannya. */
+    private function mapelUntuk(string $nama, string $untuk, string $kelas = 'X', string $guru = ''): DiniyahMapel
+    {
+        $mapel = DiniyahMapel::create([
+            'nama' => $nama,
+            'status' => 'aktif',
+            'urutan' => 1,
+            'untuk' => $untuk,
+            'guru_nama' => $guru ?: null,
+        ]);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => $kelas]);
+
+        return $mapel;
+    }
+
+    public function test_mapel_putra_putri_hanya_tampil_untuk_kelompoknya(): void
+    {
+        $periode = $this->periode();
+
+        $putra = $this->siswa('Ahmad Fauzan', 'X');
+        $putri = $this->siswa('Aisyah Zahra', 'X', null, 'Perempuan');
+
+        $nahwuPutra = $this->mapelUntuk('NAHWU', 'putra', 'X', 'Fahrizal, M.Pd');
+        $nahwuPutri = $this->mapelUntuk('NAHWU', 'putri', 'X', "Afifah Qori'ah Zauqy, S.Pd");
+
+        // Daftar santri mengikuti jenis kelamin.
+        $this->assertSame([$putra->id], $nahwuPutra->santriIds());
+        $this->assertSame([$putri->id], $nahwuPutri->santriIds());
+
+        // Rapor: satu baris NAHWU saja, dan yang dipakai baris kelompoknya.
+        $raporPutra = DiniyahNilai::untukRapor($putra->id, $periode->id);
+        $this->assertCount(1, $raporPutra['baris']);
+        $this->assertSame($nahwuPutra->id, $raporPutra['baris'][0]['mapel']->id);
+
+        $raporPutri = DiniyahNilai::untukRapor($putri->id, $periode->id);
+        $this->assertCount(1, $raporPutri['baris']);
+        $this->assertSame($nahwuPutri->id, $raporPutri['baris'][0]['mapel']->id);
+    }
+
+    public function test_mapel_kembar_tanpa_kelompok_tetap_satu_baris_dan_nilai_tidak_hilang(): void
+    {
+        $periode = $this->periode();
+        $santri = $this->siswa('Santri Kembar', 'X');
+
+        $pertama = $this->mapelUntuk('FIQIH', 'semua');
+        $kedua = $this->mapelUntuk('FIQIH', 'semua');
+
+        // Nilai tersimpan di baris kedua → baris itulah yang dipakai (nilai tidak hilang).
+        DiniyahNilai::create([
+            'siswa_id' => $santri->id,
+            'mapel_id' => $kedua->id,
+            'periode_id' => $periode->id,
+            'nilai' => 90,
+        ]);
+
+        $hasil = DiniyahNilai::untukRapor($santri->id, $periode->id);
+        $this->assertCount(1, $hasil['baris']);
+        $this->assertSame(90, $hasil['baris'][0]['nilai']);
+        $this->assertSame(1, $hasil['jumlah_mapel']);
+    }
+
+    public function test_halaman_mapel_menyimpan_kelompok_putra_putri(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+        $this->siswa('Santri Kelas Sepuluh', 'X');
+
+        $this->actingAs($kepala)->post(route('diniyah.mapel.simpan'), [
+            'nama' => 'Nahwu',
+            'kelas' => ['X'],
+            'untuk' => 'putri',
+            'urutan' => 3,
+        ])->assertRedirect();
+
+        $mapel = DiniyahMapel::where('nama', 'Nahwu')->firstOrFail();
+        $this->assertSame('putri', $mapel->untuk);
+
+        // Formulir ubah menampilkan pilihannya.
+        $this->actingAs($kepala)->get(route('diniyah.mapel', ['ubah' => $mapel->id]))
+            ->assertOk()
+            ->assertSee('Berlaku untuk santri')
+            ->assertSee('Putri saja');
     }
 }

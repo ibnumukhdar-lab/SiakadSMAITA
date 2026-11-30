@@ -55,6 +55,22 @@
 
                     <div>
                         <label class="dk-lbl">
+                            <span>Berlaku untuk santri</span>
+                            <select name="untuk" class="dk-kendali">
+                                @foreach(\App\Models\DiniyahMapel::UNTUK as $nilaiUntuk => $labelUntuk)
+                                    <option value="{{ $nilaiUntuk }}" @selected(old('untuk', $ubah->untuk ?? 'semua') === $nilaiUntuk)>{{ $labelUntuk }}</option>
+                                @endforeach
+                            </select>
+                            <p class="dk-bantu">
+                                Pilih <strong>Putra saja</strong> / <strong>Putri saja</strong> bila mapel yang sama diajar guru berbeda
+                                untuk putra dan putri. Cukup satu baris mapel per kelompok — rapor tidak akan menampilkan mapel dobel,
+                                dan daftar santri/absensinya otomatis mengikuti jenis kelamin.
+                            </p>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="dk-lbl">
                             <span>Guru pengampu (dari daftar)</span>
                             <select name="guru_id" class="dk-kendali">
                                 <option value="">— pilih dari daftar guru —</option>
@@ -102,12 +118,12 @@
                             <table class="dk-tabel" style="min-width:900px">
                                 <colgroup>
                                     <col><col style="width:110px"><col style="width:180px">
-                                    <col style="width:56px"><col style="width:72px"><col style="width:92px">
+                                    <col style="width:56px"><col style="width:72px"><col style="width:92px"><col style="width:96px">
                                     <col style="width:92px"><col style="width:180px">
                                 </colgroup>
                                 <thead>
                                     <tr>
-                                        <th>Mata pelajaran</th><th>Kelas</th><th>Guru pengampu</th>
+                                        <th>Mata pelajaran</th><th>Kelas</th><th>Untuk</th><th>Guru pengampu</th>
                                         <th class="dk-tengah">JP</th><th class="dk-tengah">Santri</th><th class="dk-tengah">Terisi</th>
                                         <th class="dk-tengah">Status</th><th class="dk-kanan">Ubah</th>
                                     </tr>
@@ -120,6 +136,7 @@
                                                 @if($r->mapel->nama_arab)<span class="dk-arab"> · {{ $r->mapel->nama_arab }}</span>@endif
                                             </td>
                                             <td>{{ implode(', ', $r->kelas) ?: '—' }}</td>
+                                            <td>{{ $r->mapel->untukLabel() }}</td>
                                             <td>{{ $r->mapel->guruTampil() }}</td>
                                             <td class="dk-tengah">{{ $r->mapel->jp_pekan ?? '—' }}</td>
                                             <td class="dk-tengah">{{ $r->santri }}</td>
@@ -155,6 +172,9 @@
                                 </p>
                                 <p class="dk-meta" style="margin-top:4px">
                                     <span class="dk-pil">{{ implode(', ', $r->kelas) ?: '—' }}</span>
+                                    @if(($r->mapel->untuk ?: 'semua') !== 'semua')
+                                        <span class="dk-pil" style="background:#eef2ff; border-color:#c7d2fe; color:#3730a3">{{ $r->mapel->untukLabel() }}</span>
+                                    @endif
                                     &nbsp;{{ $r->mapel->guruTampil() }}
                                 </p>
                                 <p class="dk-meta" style="margin-top:6px">

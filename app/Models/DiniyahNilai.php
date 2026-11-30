@@ -62,6 +62,32 @@ class DiniyahNilai extends Model
             ? static::where('siswa_id', $siswaId)->where('periode_id', $periodeId)->get()->keyBy('mapel_id')
             : collect();
 
+        // Mapel khusus putra/putri: seorang santri hanya ikut kelompoknya.
+        // Kalau masih ada nama mapel kembar yang dua-duanya berlaku, barisnya
+        // dirapatkan jadi satu — yang sudah punya nilai didahulukan supaya
+        // nilai tidak hilang dan rapor tidak menampilkan mapel dobel.
+        $rapat = [];
+
+        foreach ($mapel as $m) {
+            if (! $m->berlakuUntuk($siswa->jk)) {
+                continue;
+            }
+
+            $kunci = mb_strtolower(trim((string) $m->nama));
+
+            if (! isset($rapat[$kunci])) {
+                $rapat[$kunci] = $m;
+
+                continue;
+            }
+
+            if (isset($tersimpan[$m->id]) && ! isset($tersimpan[$rapat[$kunci]->id])) {
+                $rapat[$kunci] = $m;
+            }
+        }
+
+        $mapel = collect(array_values($rapat));
+
         $baris = [];
         $jumlah = 0;
         $terisi = 0;

@@ -12,6 +12,17 @@ use Illuminate\Support\Facades\DB;
  */
 class DiniyahMapel extends Model
 {
+    /**
+     * Kelompok santri pemakai mapel. Ini yang mencegah mapel dobel di rapor:
+     * mapel yang sama untuk putra dan putri dibuat SATU baris per kelompok,
+     * bukan dua baris nama sama yang dua-duanya tampil.
+     */
+    public const UNTUK = [
+        'semua' => 'Semua santri',
+        'putra' => 'Putra saja',
+        'putri' => 'Putri saja',
+    ];
+
     protected $table = 'diniyah_mapels';
 
     protected $guarded = ['id'];
@@ -20,6 +31,23 @@ class DiniyahMapel extends Model
     {
         return $this->hasMany(DiniyahMapelKelas::class, 'mapel_id');
     }
+
+    /** Label kelompok santri ("Semua santri" bila kolom kosong). */
+    public function untukLabel(): string
+    {
+        return self::UNTUK[$this->untuk ?: 'semua'] ?? self::UNTUK['semua'];
+    }
+
+    /** Apakah santri dengan jenis kelamin ini ikut mapel? (`jk`: Laki-laki / Perempuan) */
+    public function berlakuUntuk(?string $jk): bool
+    {
+        return match ($this->untuk ?: 'semua') {
+            'putra' => $jk === 'Laki-laki',
+            'putri' => $jk === 'Perempuan',
+            default => true,
+        };
+    }
+
 
     public function guru()
     {
@@ -65,10 +93,14 @@ class DiniyahMapel extends Model
             return [];
         }
 
+        $untuk = $this->untuk ?: 'semua';
+
         return Siswa::query()
             ->whereNull('deleted_at')
             ->where('status', 'Aktif')
             ->whereIn('kelas', $kelas)
+            ->when($untuk === 'putra', fn ($q) => $q->where('jk', 'Laki-laki'))
+            ->when($untuk === 'putri', fn ($q) => $q->where('jk', 'Perempuan'))
             ->orderByRaw("CASE kelas WHEN 'X' THEN 1 WHEN 'XI' THEN 2 WHEN 'XII' THEN 3 ELSE 4 END")
             ->orderBy('nama_lengkap')
             ->pluck('id')

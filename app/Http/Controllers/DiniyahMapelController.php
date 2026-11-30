@@ -101,7 +101,8 @@ class DiniyahMapelController extends Controller
             'guru_id'    => 'nullable|integer|exists:users,id',
             'guru_nama'  => 'nullable|string|max:150',
             'guru_nipa'  => 'nullable|string|max:40',
-        ], [], ['kelas' => 'kelas sasaran', 'nama' => 'nama mata pelajaran']);
+            'untuk'      => 'nullable|in:semua,putra,putri',
+        ], [], ['kelas' => 'kelas sasaran', 'nama' => 'nama mata pelajaran', 'untuk' => 'kelompok santri']);
 
         // Guru pengampu: kalau memilih dari daftar, nama & NIPA ikut dari users.
         $guruId = $request->input('guru_id') ?: null;
@@ -124,6 +125,9 @@ class DiniyahMapelController extends Controller
                 'jp_pekan'   => $request->input('jp_pekan') ?: null,
                 'urutan'     => (int) $request->input('urutan', 0),
                 'status'     => $request->input('status') === 'nonaktif' ? 'nonaktif' : 'aktif',
+                'untuk'      => in_array($request->input('untuk'), ['semua', 'putra', 'putri'], true)
+                    ? $request->input('untuk')
+                    : 'semua',
                 'guru_id'    => $guruId,
                 'guru_nama'  => $guruNama,
                 'guru_nipa'  => $guruNipa,
