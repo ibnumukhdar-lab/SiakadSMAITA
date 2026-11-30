@@ -127,7 +127,7 @@
 
     {{-- Tanpa kop sekolah (sama seperti rapor lain): langsung judul + garis. --}}
     <div class="judul">{{ $L('rapot') }}</div>
-    <div class="judul-id">Rapor hasil belajar kajian diniyah{{ $periode ? ' · ' . $periode->label() : '' }}</div>
+    <div class="judul-id">Rapor hasil belajar kajian diniyah{{ $periode ? ' · ' . DiniyahArab::angka($periode->label()) : '' }}</div>
 
     {{-- IDENTITAS --}}
     <table class="identitas">
@@ -141,13 +141,13 @@
             <td class="lb">{{ $L('nama_arab') }}<span class="lb-id">Nama dalam tulisan Arab</span></td>
             <td class="isi"><span class="nama-arab">{{ $s->nama_arab ?: '.................................' }}</span></td>
             <td class="lb">{{ $L('nisn') }}<span class="lb-id">NISN</span></td>
-            <td class="isi">{{ $s->nisn ?: '—' }}</td>
+            <td class="isi">{{ $s->nisn ? DiniyahArab::angka($s->nisn) : '—' }}</td>
         </tr>
         <tr>
             <td class="lb">{{ $L('semester') }}<span class="lb-id">Semester</span></td>
-            <td class="isi"><span class="arab">{{ DiniyahArab::semesterArab($periode?->semester) }}</span> ({{ $periode->semester ?? '-' }})</td>
+            <td class="isi"><span class="arab">{{ DiniyahArab::semesterArab($periode?->semester) }}</span> ({{ DiniyahArab::angka($periode->semester ?? '-') }})</td>
             <td class="lb">{{ $L('tahun') }}<span class="lb-id">Tahun ajaran</span></td>
-            <td class="isi">{{ $tahunHijriah }} / {{ $periode->tahun_ajaran ?? \App\Models\DiniyahPeriode::tahunAjaranKalender() }} م</td>
+            <td class="isi">{{ DiniyahArab::angka($tahunHijriah) }} / {{ DiniyahArab::angka($periode->tahun_ajaran ?? \App\Models\DiniyahPeriode::tahunAjaranKalender()) }} م</td>
         </tr>
     </table>
 

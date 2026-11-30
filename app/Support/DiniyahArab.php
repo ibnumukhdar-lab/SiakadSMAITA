@@ -19,10 +19,11 @@ class DiniyahArab
 {
     /**
      * Angka Hindi / Arab-Indic (٠١٢٣٤٥٦٧٨٩) untuk isi rapor.
-     * Angka Latin (0-9) pada rapor diganti dengan bentuk ini supaya tulisan
-     * Arab dan angkanya serasi — permintaan Kepala Sekolah 30 Nov 2026.
-     * NISN/NIPA dan tanggal kaki rapor sengaja tetap angka Latin karena
-     * berfungsi sebagai kode administrasi, bukan angka pelajaran.
+     * Seluruh angka pada rapor diganti dengan bentuk ini supaya tulisan Arab
+     * dan angkanya serasi — permintaan Kepala Sekolah 30 Nov 2026 (termasuk
+     * رقم القيد/NISN, الفصل الدراسي/semester, dan السنة الدراسية/tahun ajaran).
+     * Hanya tanggal pada catatan kaki yang tetap Latin karena dibaca sebagai
+     * keterangan administratif berbahasa Indonesia.
      */
     public static function angka($nilai): string
     {

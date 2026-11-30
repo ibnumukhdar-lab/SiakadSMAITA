@@ -405,6 +405,9 @@ class DiniyahTest extends TestCase
         $this->assertStringContainsString('٨٨', $jawaban->getContent());
         $this->assertStringNotContainsString('>88<', $jawaban->getContent());
         $this->assertStringContainsString('جَيِّد جِدًّا', $jawaban->getContent());
+
+        // NISN & tahun ajaran juga angka Hindi (tidak ada deret angka Latin di isi rapor).
+        $this->assertDoesNotMatchRegularExpression('/>[0-9]{4,}</', $jawaban->getContent());
     }
 
     public function test_wali_murid_melihat_rapor_diniyah_anaknya_tanpa_tombol_cetak(): void
