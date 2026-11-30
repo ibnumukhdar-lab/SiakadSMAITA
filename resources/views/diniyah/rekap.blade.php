@@ -112,6 +112,22 @@
                 </p>
             </div>
 
+            {{-- Panduan pengisian (halaman ini untuk memeriksa, bukan mengisi dari nol) --}}
+            @if(auth()->user()->can('absensi-diniyah'))
+                <div class="dk-kartu">
+                    <h2>
+                        Cara melengkapi absensi yang belum ada
+                        <span class="dk-ket">Tercepat: tandai semua hadir per mapel &amp; kelas, lalu perbaiki yang tidak hadir di halaman ini.</span>
+                    </h2>
+                    <p class="dk-bantu" style="margin:0 0 10px">
+                        1) Buka <strong>Isi Absensi</strong> → pilih mapel &amp; kelas → tekan "Isi cepat: semua hadir".
+                        2) Kembali ke halaman ini → klik nama santri → ubah sesi yang seharusnya sakit/izin/alpa.
+                        3) Sesi mendatang tidak perlu diisi sekarang.
+                    </p>
+                    <a href="{{ route('diniyah.absensi') }}" class="dk-tombol utama">Buka Isi Absensi</a>
+                </div>
+            @endif
+
             {{-- Pertemuan belum lengkap --}}
             <div class="dk-kartu">
                 <h2>

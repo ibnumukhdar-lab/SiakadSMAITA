@@ -914,7 +914,7 @@ class DiniyahTest extends TestCase
         $this->assertNotNull($pertemuanXI);
 
         $this->actingAs($kepala)
-            ->get(route('diniyah.absensi', ['mapel' => $mapel->id, 'pertemuan' => $pertemuanXI->id]))
+            ->get(route('diniyah.absensi', ['mapel' => $mapel->id, 'kelas' => 'XI', 'pertemuan' => $pertemuanXI->id]))
             ->assertOk()
             ->assertSee('Santri Kelas Sebelas')
             ->assertDontSee('Santri Kelas Duabelas');
@@ -926,5 +926,114 @@ class DiniyahTest extends TestCase
         ])->assertRedirect();
 
         $this->assertDatabaseMissing('diniyah_absensi', ['siswa_id' => $santriXII->id]);
+    }
+
+    // =================================================================
+    //  8. Alur kerja pengisian absensi (daftar kerja, isi cepat, lanjut)
+    // =================================================================
+
+    /** Mapel kelas X + 2 santri + 2 sesi lewat + 1 sesi mendatang. */
+    private function bahanKerjaAbsensi(): array
+    {
+        $periode = $this->periode();
+        $mapel = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif', 'urutan' => 1]);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => 'X']);
+
+        $santri = [$this->siswa('Santri Kerja A', 'X'), $this->siswa('Santri Kerja B', 'X')];
+
+        $lewat = [];
+        $lewat[] = DiniyahPertemuan::create([
+            'periode_id' => $periode->id, 'mapel_id' => $mapel->id, 'kelas' => 'X',
+            'tanggal' => now()->subDays(7)->toDateString(), 'jam_ke' => 1,
+        ]);
+        $lewat[] = DiniyahPertemuan::create([
+            'periode_id' => $periode->id, 'mapel_id' => $mapel->id, 'kelas' => 'X',
+            'tanggal' => now()->subDays(1)->toDateString(), 'jam_ke' => 2,
+        ]);
+
+        $depan = DiniyahPertemuan::create([
+            'periode_id' => $periode->id, 'mapel_id' => $mapel->id, 'kelas' => 'X',
+            'tanggal' => now()->addDays(3)->toDateString(), 'jam_ke' => 1,
+        ]);
+
+        return [$periode, $mapel, $santri, $lewat, $depan];
+    }
+
+    public function test_daftar_kerja_absensi_menampilkan_progres_per_kelas(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $lewat, $depan] = $this->bahanKerjaAbsensi();
+        $kepala = $this->kepalaDiniyah();
+
+        $jawaban = $this->actingAs($kepala)->get(route('diniyah.absensi'));
+
+        $jawaban->assertOk()
+            ->assertSee('Daftar yang perlu diisi')
+            ->assertSee('Nahwu')
+            ->assertSee('sesi belum diisi')
+            ->assertSee('Cara mengisi paling cepat');
+
+        // Setelah satu sesi diisi lengkap, hitungannya ikut berubah.
+        foreach ($santri as $s) {
+            DiniyahAbsensi::create(['pertemuan_id' => $lewat[0]->id, 'siswa_id' => $s->id, 'status' => 'hadir']);
+        }
+
+        $this->actingAs($kepala)->get(route('diniyah.absensi'))
+            ->assertOk()
+            ->assertSee('1 sesi belum diisi');
+    }
+
+    public function test_isi_cepat_semua_hadir_hanya_sesi_lewat_dan_tidak_menimpa(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $lewat, $depan] = $this->bahanKerjaAbsensi();
+
+        // Satu catatan lama: alpa — jangan ditimpa menjadi hadir.
+        DiniyahAbsensi::create(['pertemuan_id' => $lewat[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+
+        $kepala = $this->kepalaDiniyah();
+
+        $this->actingAs($kepala)->post(route('diniyah.absensi.semuaHadir'), [
+            'mapel_id' => $mapel->id, 'kelas' => 'X',
+        ])->assertRedirect(route('diniyah.absensi', ['mapel' => $mapel->id, 'kelas' => 'X']));
+
+        // 2 sesi lewat × 2 santri = 4 baris; sesi mendatang tidak disentuh.
+        $this->assertSame(4, DiniyahAbsensi::count());
+        $this->assertDatabaseHas('diniyah_absensi', ['pertemuan_id' => $lewat[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+        $this->assertDatabaseHas('diniyah_absensi', ['pertemuan_id' => $lewat[1]->id, 'siswa_id' => $santri[1]->id, 'status' => 'hadir']);
+        $this->assertDatabaseMissing('diniyah_absensi', ['pertemuan_id' => $depan->id]);
+
+        // Dijalankan lagi: tidak menambah dan tidak menimpa.
+        $this->actingAs($kepala)->post(route('diniyah.absensi.semuaHadir'), [
+            'mapel_id' => $mapel->id, 'kelas' => 'X',
+        ])->assertRedirect();
+
+        $this->assertSame(4, DiniyahAbsensi::count());
+        $this->assertDatabaseHas('diniyah_absensi', ['pertemuan_id' => $lewat[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'alpa']);
+    }
+
+    public function test_simpan_absensi_lanjut_ke_sesi_berikutnya(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $lewat, $depan] = $this->bahanKerjaAbsensi();
+        $kepala = $this->kepalaDiniyah();
+
+        // Isi sesi pertama + minta lanjut → harus diarahkan ke sesi kedua (yang belum terisi).
+        $this->actingAs($kepala)->post(route('diniyah.absensi.simpan'), [
+            'pertemuan_id' => $lewat[0]->id,
+            'status' => [$santri[0]->id => 'hadir', $santri[1]->id => 'hadir'],
+            'lanjut' => 1,
+        ])->assertRedirect(route('diniyah.absensi', [
+            'mapel' => $mapel->id, 'kelas' => 'X', 'pertemuan' => $lewat[1]->id,
+        ]));
+
+        // Sesi kedua diisi juga → tidak ada sesi berikutnya, kembali ke halaman yang sama.
+        $this->actingAs($kepala)->post(route('diniyah.absensi.simpan'), [
+            'pertemuan_id' => $lewat[1]->id,
+            'status' => [$santri[0]->id => 'hadir', $santri[1]->id => 'hadir'],
+            'lanjut' => 1,
+        ])->assertRedirect();
+
+        $this->assertSame(4, DiniyahAbsensi::count());
     }
 }

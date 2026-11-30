@@ -476,6 +476,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('diniyah/absensi', [App\Http\Controllers\DiniyahAbsensiController::class, 'index'])->name('diniyah.absensi');
             Route::post('diniyah/absensi/pertemuan', [App\Http\Controllers\DiniyahAbsensiController::class, 'simpanPertemuan'])->name('diniyah.absensi.pertemuan');
             Route::post('diniyah/absensi', [App\Http\Controllers\DiniyahAbsensiController::class, 'simpanAbsensi'])->name('diniyah.absensi.simpan');
+            Route::post('diniyah/absensi/semua-hadir', [App\Http\Controllers\DiniyahAbsensiController::class, 'isiSemuaHadir'])->name('diniyah.absensi.semuaHadir');
 
             // Rekap satu semester: seluruh pertemuan, pertemuan yang belum lengkap,
             // dan koreksi per santri. Didaftarkan SEBELUM `rekap/{id}`.

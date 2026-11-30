@@ -31,21 +31,115 @@ class DiniyahAbsensiController extends Controller
     {
         $pengguna = ($request->user() ?? auth()->user());
         $periode = DiniyahPeriode::aktifSekarang();
+        $hariIni = now()->startOfDay();
 
-        $mapelList = DiniyahMapel::aktif()->with('kelas')->orderBy('urutan')->orderBy('nama')->get()
-            ->filter(fn ($m) => count($m->santriUntukPengguna($pengguna)) > 0)->values();
+        // Santri yang boleh disentuh pengguna, per (mapel, kelas).
+        $mapelSemua = DiniyahMapel::aktif()->with('kelas')->orderBy('urutan')->orderBy('nama')->get();
+        $santriMK = [];
 
-        $mapelId = (int) $request->input('mapel', 0) ?: (int) ($mapelList->first()->id ?? 0);
-        $terpilih = $mapelList->firstWhere('id', $mapelId);
+        foreach ($mapelSemua as $m) {
+            foreach ($m->daftarKelas() as $k) {
+                $ids = $m->santriUntukPengguna($pengguna, $k);
 
-        $pertemuanList = $terpilih
-            ? DiniyahPertemuan::where('mapel_id', $terpilih->id)->orderByDesc('tanggal')->orderByDesc('jam_ke')->limit(12)->get()
-            : collect();
+                if ($ids !== []) {
+                    $santriMK[$m->id][$k] = $ids;
+                }
+            }
+        }
 
-        $pertemuanId = (int) $request->input('pertemuan', 0) ?: (int) ($pertemuanList->first()->id ?? 0);
-        $pertemuan = $pertemuanList->firstWhere('id', $pertemuanId);
+        // Semua pertemuan pada periode untuk mapel yang relevan.
+        $pertemuanSemua = DiniyahPertemuan::whereIn('mapel_id', array_keys($santriMK) ?: [0])
+            ->when($periode, fn ($q) => $q->where('periode_id', $periode->id))
+            ->orderBy('tanggal')
+            ->orderBy('jam_ke')
+            ->get();
 
-        $santriIds = $terpilih ? $terpilih->santriUntukPengguna($pengguna, (string) ($pertemuan?->kelas ?? '')) : [];
+        $idSantriSemua = [];
+
+        foreach ($santriMK as $perKelas) {
+            foreach ($perKelas as $ids) {
+                foreach ($ids as $id) {
+                    $idSantriSemua[$id] = true;
+                }
+            }
+        }
+
+        // Berapa santri (dalam wewenang pengguna) yang sudah tercatat per sesi.
+        $tercatatSesi = [];
+
+        if ($pertemuanSemua->isNotEmpty() && $idSantriSemua !== []) {
+            $baris = DB::table('diniyah_absensi')
+                ->whereIn('pertemuan_id', $pertemuanSemua->pluck('id')->all())
+                ->whereIn('siswa_id', array_keys($idSantriSemua))
+                ->selectRaw('pertemuan_id, COUNT(*) as j')
+                ->groupBy('pertemuan_id')
+                ->get();
+
+            foreach ($baris as $b) {
+                $tercatatSesi[$b->pertemuan_id] = (int) $b->j;
+            }
+        }
+
+        // Daftar kerja: satu baris per (mapel, kelas) yang bisa diisi pengguna.
+        $kerja = [];
+
+        foreach ($santriMK as $mapelId => $perKelas) {
+            $mapel = $mapelSemua->firstWhere('id', $mapelId);
+
+            foreach ($perKelas as $kelas => $ids) {
+                $jumlah = count($ids);
+
+                $sesiKelas = $pertemuanSemua->filter(fn ($p) => $p->mapel_id === $mapelId
+                    && ($p->kelas === '' || $p->kelas === (string) $kelas))->values();
+
+                $lewat = $sesiKelas->filter(fn ($p) => $p->tanggal->lte($hariIni));
+                $lengkap = $lewat->filter(fn ($p) => ($tercatatSesi[$p->id] ?? 0) >= $jumlah)->count();
+
+                $kerja[] = (object) [
+                    'mapel'   => $mapel,
+                    'kelas'   => (string) $kelas,
+                    'santri'  => $jumlah,
+                    'sesi'    => $sesiKelas->count(),
+                    'lewat'   => $lewat->count(),
+                    'lengkap' => $lengkap,
+                    'kurang'  => $lewat->count() - $lengkap,
+                    'persen'  => $lewat->count() > 0 ? (int) round($lengkap / $lewat->count() * 100) : null,
+                ];
+            }
+        }
+
+        usort($kerja, fn ($a, $b) => [(int) ($a->mapel->urutan ?? 0), $a->mapel->nama, $a->kelas]
+            <=> [(int) ($b->mapel->urutan ?? 0), $b->mapel->nama, $b->kelas]);
+
+        // Mapel & kelas yang dipilih (harus termasuk daftar kerja pengguna).
+        $mapelId = (int) $request->input('mapel', 0);
+        $kelas = trim((string) $request->input('kelas', ''));
+
+        if ($mapelId < 1 || ! isset($santriMK[$mapelId][$kelas])) {
+            $mapelId = 0;
+            $kelas = '';
+        }
+
+        $terpilih = $mapelId > 0 ? $mapelSemua->firstWhere('id', $mapelId) : null;
+
+        $sesiList = collect();
+
+        if ($terpilih) {
+            $sesiList = $pertemuanSemua->filter(fn ($p) => $p->mapel_id === $mapelId
+                && ($p->kelas === '' || $p->kelas === $kelas))->values();
+        }
+
+        $pertemuanId = (int) $request->input('pertemuan', 0);
+        $pertemuan = $pertemuanId > 0 ? $sesiList->firstWhere('id', $pertemuanId) : null;
+
+        if ($terpilih && ! $pertemuan) {
+            // Bawaan: sesi paling awal yang sudah lewat dan belum lengkap; kalau tidak ada, sesi terakhir.
+            $butuh = count($santriMK[$mapelId][$kelas] ?? []);
+            $pertemuan = $sesiList->first(fn ($p) => $p->tanggal->lte($hariIni) && ($tercatatSesi[$p->id] ?? 0) < $butuh)
+                ?? $sesiList->last();
+        }
+
+        $santriIds = $terpilih ? ($santriMK[$mapelId][$kelas] ?? []) : [];
         $daftar = collect();
 
         if ($pertemuan && $santriIds !== []) {
@@ -64,16 +158,32 @@ class DiniyahAbsensiController extends Controller
             ]);
         }
 
+        // Sesi berikutnya yang belum lengkap (untuk tombol "Simpan & lanjut").
+        $sesiBerikut = null;
+
+        if ($pertemuan) {
+            $butuh = count($santriIds);
+            $sesiBerikut = $sesiList->first(fn ($p) => $p->id !== $pertemuan->id
+                && $p->tanggal->lte($hariIni)
+                && ($tercatatSesi[$p->id] ?? 0) < $butuh);
+        }
+
         return view('diniyah.absensi', [
-            'periode'       => $periode,
-            'mapelList'     => $mapelList,
-            'terpilih'      => $terpilih,
-            'pertemuanList' => $pertemuanList,
-            'pertemuan'     => $pertemuan,
-            'daftar'        => $daftar,
-            'statusList'    => DiniyahAbsensi::STATUS,
-            'rekap'         => $pertemuan ? $pertemuan->rekap() : null,
+            'periode'      => $periode,
+            'mapelSemua'   => $mapelSemua,
+            'santriMK'     => $santriMK,
+            'kerja'        => $kerja,
+            'terpilih'     => $terpilih,
+            'kelas'        => $kelas,
+            'sesiList'     => $sesiList,
+            'pertemuan'    => $pertemuan,
+            'daftar'       => $daftar,
+            'statusList'   => DiniyahAbsensi::STATUS,
+            'rekap'        => $pertemuan ? $pertemuan->rekap() : null,
+            'tercatatSesi' => $tercatatSesi,
             'sudahTercatat' => $pertemuan ? DiniyahAbsensi::where('pertemuan_id', $pertemuan->id)->count() : 0,
+            'sesiBerikut'  => $sesiBerikut,
+            'hariIni'      => $hariIni,
         ]);
     }
 
@@ -85,14 +195,19 @@ class DiniyahAbsensiController extends Controller
             'tanggal'   => 'required|date',
             'jam_ke'    => 'nullable|integer|min:1|max:20',
             'materi'    => 'nullable|string|max:180',
+            'kelas'     => 'nullable|string|max:20',
         ]);
 
         $mapel = DiniyahMapel::findOrFail($request->input('mapel_id'));
         $periode = DiniyahPeriode::aktifSekarang();
 
+        $kelas = trim((string) $request->input('kelas'));
+        $kelas = in_array($kelas, $mapel->daftarKelas(), true) ? $kelas : '';
+
         $pertemuan = DiniyahPertemuan::firstOrCreate(
             [
                 'mapel_id' => $mapel->id,
+                'kelas'    => $kelas,
                 'tanggal'  => $request->input('tanggal'),
                 'jam_ke'   => $request->input('jam_ke') ?: null,
             ],
@@ -154,7 +269,135 @@ class DiniyahAbsensiController extends Controller
             }
         });
 
-        return back()->with('success', 'Absensi ' . $pertemuan->mapel->nama . ' (' . $pertemuan->tanggal->format('d/m/Y') . ') tersimpan: ' . $jumlah . ' santri.');
+        $pesan = 'Absensi ' . $pertemuan->mapel->nama . ' (' . $pertemuan->tanggal->format('d/m/Y') . ') tersimpan: ' . $jumlah . ' santri.';
+
+        if ($request->boolean('lanjut')) {
+            $berikut = $this->sesiBerikutnya($pertemuan, $pengguna);
+
+            if ($berikut) {
+                return redirect()->route('diniyah.absensi', [
+                    'mapel'     => $pertemuan->mapel_id,
+                    'kelas'     => (string) $pertemuan->kelas,
+                    'pertemuan' => $berikut->id,
+                ])->with('success', $pesan . ' Lanjut ke sesi ' . $berikut->tanggal->format('d/m/Y') . '.');
+            }
+
+            $pesan .= ' Semua sesi kelas ini sudah terisi.';
+        }
+
+        return back()->with('success', $pesan);
+    }
+
+    /**
+     * ISI CEPAT SELURUH SESI: tandai "hadir" untuk semua santri dalam wewenang
+     * pengguna pada sesi-sesi yang SUDAH LEWAT dan belum terisi. Hanya menambah
+     * baris yang belum ada — catatan yang sudah diisi tidak ditimpa.
+     */
+    public function isiSemuaHadir(Request $request)
+    {
+        $pengguna = ($request->user() ?? auth()->user());
+
+        $request->validate([
+            'mapel_id' => 'required|integer|exists:diniyah_mapels,id',
+            'kelas'    => 'required|string|max:20',
+        ]);
+
+        $mapel = DiniyahMapel::findOrFail($request->input('mapel_id'));
+        $kelas = (string) $request->input('kelas');
+        $santri = $mapel->santriUntukPengguna($pengguna, $kelas);
+
+        if ($santri === []) {
+            abort(403, 'Tidak ada santri dalam wewenang Anda pada kelas ini.');
+        }
+
+        $periode = DiniyahPeriode::aktifSekarang();
+
+        $pertemuan = DiniyahPertemuan::where('mapel_id', $mapel->id)
+            ->where(fn ($q) => $q->where('kelas', '')->orWhere('kelas', $kelas))
+            ->when($periode, fn ($q) => $q->where('periode_id', $periode->id))
+            ->whereDate('tanggal', '<=', now()->toDateString())
+            ->orderBy('tanggal')
+            ->orderBy('jam_ke')
+            ->get();
+
+        $sesiTerisi = 0;
+        $barisBaru = 0;
+
+        DB::transaction(function () use ($pertemuan, $santri, &$sesiTerisi, &$barisBaru) {
+            foreach ($pertemuan as $p) {
+                $sudah = DiniyahAbsensi::where('pertemuan_id', $p->id)
+                    ->whereIn('siswa_id', $santri)
+                    ->pluck('siswa_id')
+                    ->all();
+
+                $kurang = array_values(array_diff($santri, $sudah));
+
+                if ($kurang === []) {
+                    continue;
+                }
+
+                $sekarang = now();
+                DB::table('diniyah_absensi')->insert(array_map(fn ($id) => [
+                    'pertemuan_id' => $p->id,
+                    'siswa_id'     => $id,
+                    'status'       => 'hadir',
+                    'keterangan'   => null,
+                    'created_at'   => $sekarang,
+                    'updated_at'   => $sekarang,
+                ], $kurang));
+
+                $sesiTerisi++;
+                $barisBaru += count($kurang);
+            }
+        });
+
+        $pesan = $sesiTerisi === 0
+            ? 'Tidak ada yang perlu diisi — semua sesi ' . $mapel->nama . ' kelas ' . $kelas . ' sudah lengkap untuk santri Anda.'
+            : 'Isi cepat selesai: ' . $sesiTerisi . ' sesi dilengkapi, ' . $barisBaru . ' catatan hadir ditambahkan. Santri yang sudah punya catatan tidak ditimpa.';
+
+        return redirect()
+            ->route('diniyah.absensi', ['mapel' => $mapel->id, 'kelas' => $kelas])
+            ->with('success', $pesan);
+    }
+
+    /** Sesi lewat berikutnya yang masih belum lengkap untuk pengguna ini. */
+    private function sesiBerikutnya(DiniyahPertemuan $dari, $pengguna): ?DiniyahPertemuan
+    {
+        $mapel = $dari->mapel;
+        $kelas = (string) $dari->kelas;
+        $santri = $mapel->santriUntukPengguna($pengguna, $kelas);
+        $butuh = count($santri);
+
+        if ($butuh === 0) {
+            return null;
+        }
+
+        $sesi = DiniyahPertemuan::where('mapel_id', $mapel->id)
+            ->where(fn ($q) => $q->where('kelas', '')->orWhere('kelas', $kelas))
+            ->when($dari->periode_id, fn ($q) => $q->where('periode_id', $dari->periode_id))
+            ->whereDate('tanggal', '<=', now()->toDateString())
+            ->orderBy('tanggal')
+            ->orderBy('jam_ke')
+            ->get()
+            ->filter(fn ($p) => $p->id !== $dari->id)
+            ->values();
+
+        // Dahulukan sesi setelah sesi ini, lalu baru yang sebelumnya (kalau ada yang terlewat).
+        $urut = $sesi->sortBy(fn ($p) => [
+            $p->tanggal->lt($dari->tanggal) ? 1 : 0,
+            $p->tanggal->toDateString(),
+            (int) $p->jam_ke,
+        ])->values();
+
+        foreach ($urut as $p) {
+            $n = DiniyahAbsensi::where('pertemuan_id', $p->id)->whereIn('siswa_id', $santri)->count();
+
+            if ($n < $butuh) {
+                return $p;
+            }
+        }
+
+        return null;
     }
 
     // =================================================================
