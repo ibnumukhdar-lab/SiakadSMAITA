@@ -17,6 +17,25 @@ use Carbon\Carbon;
  */
 class DiniyahArab
 {
+    /**
+     * Angka Hindi / Arab-Indic (٠١٢٣٤٥٦٧٨٩) untuk isi rapor.
+     * Angka Latin (0-9) pada rapor diganti dengan bentuk ini supaya tulisan
+     * Arab dan angkanya serasi — permintaan Kepala Sekolah 30 Nov 2026.
+     * NISN/NIPA dan tanggal kaki rapor sengaja tetap angka Latin karena
+     * berfungsi sebagai kode administrasi, bukan angka pelajaran.
+     */
+    public static function angka($nilai): string
+    {
+        if ($nilai === null || $nilai === '') {
+            return '';
+        }
+
+        return strtr((string) $nilai, [
+            '0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤',
+            '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩',
+        ]);
+    }
+
     /** Label tetap pada rapor: kunci => [arab, indonesia]. */
     public const LABEL = [
         'mapel'        => ['المادة الدراسية', 'Mata pelajaran'],

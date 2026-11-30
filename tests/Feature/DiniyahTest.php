@@ -397,10 +397,13 @@ class DiniyahTest extends TestCase
             ->assertDontSee('Kepala Sekolah')
             ->assertDontSee('Wali santri')
             ->assertDontSee('Catatan guru')
+            ->assertDontSee('Catatan pembina')
             ->assertSee('Kepala Kulliyyat Diiniyyah');
 
         // Nilai & predikat + rekap hadir dihitung dari absensi.
-        $this->assertStringContainsString('88', $jawaban->getContent());
+        // Angka rapor memakai angka Hindi (٨٨ = 88), bukan angka Latin.
+        $this->assertStringContainsString('٨٨', $jawaban->getContent());
+        $this->assertStringNotContainsString('>88<', $jawaban->getContent());
         $this->assertStringContainsString('جَيِّد جِدًّا', $jawaban->getContent());
     }
 

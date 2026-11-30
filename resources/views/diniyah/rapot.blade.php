@@ -53,8 +53,6 @@
         .predikat { font-family: Amiri, serif; font-size: 15px; }
         .predikat-id { display: block; font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
         .baris-jumlah td { background: #f8fafc; font-weight: 800; }
-        .dua-kolom { display: flex; gap: 16px; flex-wrap: wrap; }
-        .dua-kolom > div { flex: 1 1 320px; }
         .ttd { display: flex; gap: 18px; margin-top: 34px; text-align: center; }
         .ttd > div { flex: 1; }
         .ttd.tunggal { justify-content: flex-end; }
@@ -63,9 +61,6 @@
         .ttd .peran-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
         .ttd .ruang { height: 62px; }
         .ttd .nama { font-weight: 800; font-size: 12.5px; border-top: 1px solid #94a3b8; padding-top: 3px; }
-        .catatan-box { border: 1px solid #94a3b8; padding: 9px 11px; height: 100%; }
-        .catatan-box .judul-kecil { font-family: Amiri, serif; font-size: 15px; font-weight: 700; }
-        .catatan-box .judul-kecil-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
         .kaki { margin-top: 16px; font-size: 9px; font-weight: 600; color: #94a3b8; border-top: 1px solid #cbd5e1; padding-top: 8px; }
         /* Layar kecil (HP): rapor tetap terbaca tanpa geser ke samping.
            Cetak tetap A4 (lihat @media print di bawah). */
@@ -80,8 +75,6 @@
             .identitas .lb { width: auto; white-space: normal; font-size: 14px; }
             .identitas .isi { padding-left: 0; }
             .nama-arab { font-size: 17px; }
-            .dua-kolom { display: block; }
-            .dua-kolom > div + div { margin-top: 12px; }
             .ttd { flex-direction: column; gap: 26px; margin-top: 24px; }
             table.tabel th, table.tabel td { font-size: 11px; padding: 4px 5px; }
             table.tabel th { font-size: 13px; }
@@ -105,9 +98,6 @@
             table.tabel td { padding: 2px 6px !important; font-size: 11px !important; }
             table.tabel th { padding: 2px 6px !important; font-size: 12px !important; }
             table.tabel td .arab { font-size: 12px !important; line-height: 1.15; }
-            .catatan-box { padding: 6px 9px; }
-            .catatan-box p { font-size: 10.5px !important; margin-top: 4px !important; }
-            .dua-kolom { gap: 12px; }
             .ttd { margin-top: 10px; }
             .ttd .peran { font-size: 12.5px; }
             .ttd .peran-id { font-size: 8px; }
@@ -177,12 +167,12 @@
             <tbody>
                 @forelse($daftarNilai as $i => $baris)
                     <tr>
-                        <td class="tengah angka">{{ $i + 1 }}</td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($i + 1) }}</td>
                         <td>
                             <span class="arab" style="font-size: 15px; font-weight: 700;">{{ $baris['mapel']->nama_arab ?: $baris['mapel']->nama }}</span>
                             <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">{{ $baris['mapel']->nama }}</span>
                         </td>
-                        <td class="tengah angka">{{ $baris['nilai'] ?? '—' }}</td>
+                        <td class="tengah angka">{{ $baris['nilai'] !== null ? DiniyahArab::angka($baris['nilai']) : '—' }}</td>
                         <td class="tengah predikat">
                             {{ $baris['arab'] ?: '—' }}
                             @if($baris['nilai'] !== null)
@@ -199,7 +189,7 @@
                 @endforelse
                 <tr class="baris-jumlah">
                     <td colspan="2" class="arab" style="font-size: 15px; text-align: right;">{{ $L('jumlah') }}</td>
-                    <td class="tengah angka">{{ $nilai['rata'] ?? '—' }}</td>
+                    <td class="tengah angka">{{ $nilai['rata'] !== null ? DiniyahArab::angka($nilai['rata']) : '—' }}</td>
                     <td class="predikat">
                         {{ $nilai['rata'] !== null ? DiniyahArab::predikatArab($nilai['rata']) : '—' }}
                         @if($nilai['rata'] !== null)
@@ -211,7 +201,7 @@
         </table>
 
         <p style="font-size: 11px; font-weight: 700; color: #475569; margin-top: 6px;">
-            Terisi {{ $nilai['terisi'] }} dari {{ $nilai['jumlah_mapel'] }} mata pelajaran.
+            Terisi {{ DiniyahArab::angka($nilai['terisi']) }} dari {{ DiniyahArab::angka($nilai['jumlah_mapel']) }} mata pelajaran.
             @if(! $sudahDinilai)
                 Seluruh nilai masih kosong — musyrif/musyrifah belum mengisi.
             @endif
@@ -222,50 +212,35 @@
     <div class="blok">
         <h2>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
 
-        <div class="dua-kolom">
-            <div>
-                <table class="tabel">
-                    <tbody>
-                        <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('hadir') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
-                            <td class="tengah angka" style="width: 70px;">{{ $rekap['hadir'] }}</td>
-                        </tr>
-                        <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('sakit') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
-                            <td class="tengah angka">{{ $rekap['sakit'] }}</td>
-                        </tr>
-                        <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('izin') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
-                            <td class="tengah angka">{{ $rekap['izin'] }}</td>
-                        </tr>
-                        <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
-                            <td class="tengah angka">{{ $rekap['alpa'] }}</td>
-                        </tr>
-                        <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('tidak_tercatat') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Tidak tercatat)</span></td>
-                            <td class="tengah angka">{{ $rekap['tidak_tercatat'] }}</td>
-                        </tr>
-                        <tr class="baris-jumlah">
-                            <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
-                            <td class="tengah angka">{{ $rekap['terjadwal'] ?? $rekap['total'] }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div>
-                <div class="catatan-box">
-                    <p class="judul-kecil">{{ $L('catatan_pembina') }}</p>
-                    <p class="judul-kecil-id">Catatan pembina / wali kelas diniyah</p>
-                    <p style="font-size: 12px; font-weight: 700; color: #334155; margin-top: 6px;">
-                        {{ $kamar?->musyrif ? 'Pembina kamar ' . $kamar->nama_kamar . ': ' . $kamar->musyrif : 'Pembina kamar: ' . ($kamar?->nama_kamar ?? 'belum tercatat') }}
-                    </p>
-                    <p style="font-size: 12px; font-weight: 600; color: #475569; margin-top: 6px;">
-                        {{ $rekap['alpa'] > 0 ? 'Perlu perhatian pada kedisiplinan kehadiran kajian (' . $rekap['alpa'] . ' kali tanpa keterangan).' : 'Kehadiran kajian baik dan tertib.' }}
-                    </p>
-                </div>
-            </div>
+        <div>
+            <table class="tabel">
+                <tbody>
+                    <tr>
+                        <td class="arab" style="font-size: 15px;">{{ $L('hadir') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
+                        <td class="tengah angka" style="width: 70px;">{{ DiniyahArab::angka($rekap['hadir']) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="arab" style="font-size: 15px;">{{ $L('sakit') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['sakit']) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="arab" style="font-size: 15px;">{{ $L('izin') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['izin']) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['alpa']) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="arab" style="font-size: 15px;">{{ $L('tidak_tercatat') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Tidak tercatat)</span></td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['tidak_tercatat']) }}</td>
+                    </tr>
+                    <tr class="baris-jumlah">
+                        <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
+                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['terjadwal'] ?? $rekap['total']) }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
