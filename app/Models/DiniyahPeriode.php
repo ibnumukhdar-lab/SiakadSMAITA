@@ -18,6 +18,8 @@ class DiniyahPeriode extends Model
         'terbuka' => 'boolean',
         'dibuka_pada' => 'datetime',
         'ditutup_pada' => 'datetime',
+        'tanggal_mulai' => 'date',
+        'tanggal_selesai' => 'date',
     ];
 
     public const SEMESTER = [
@@ -79,5 +81,127 @@ class DiniyahPeriode extends Model
         $awal = (int) now()->format('n') >= 7 ? $tahun : $tahun - 1;
 
         return $awal . '/' . ($awal + 1);
+    }
+
+    // =================================================================
+    //  KALENDER SEMESTER (30 Nov 2026)
+    //  Tanpa kalender, "pertemuan yang seharusnya ada" tidak bisa dihitung
+    //  dan kehadiran santri tidak bisa dipastikan.
+    // =================================================================
+
+    /** Hari libur / tidak efektif pada periode ini. */
+    public function libur()
+    {
+        return $this->hasMany(DiniyahPeriodeLibur::class, 'periode_id');
+    }
+
+    /** Jadwal mingguan seluruh mapel aktif pada periode ini. */
+    public function jadwal()
+    {
+        return DiniyahJadwal::whereIn(
+            'mapel_id',
+            DiniyahMapel::aktif()->pluck('id')->all() ?: [0]
+        );
+    }
+
+    /** Kalender sudah diisi (tanggal mulai & selesai, urutan benar)? */
+    public function punyaKalender(): bool
+    {
+        return $this->tanggal_mulai && $this->tanggal_selesai
+            && $this->tanggal_selesai->gte($this->tanggal_mulai);
+    }
+
+    /** Label rentang, mis. "06/07/2026 – 31/12/2026", atau null bila kosong. */
+    public function rentang(): ?string
+    {
+        if (! $this->punyaKalender()) {
+            return null;
+        }
+
+        return $this->tanggal_mulai->format('d/m/Y') . ' – ' . $this->tanggal_selesai->format('d/m/Y');
+    }
+
+    /**
+     * Semua tanggal efektif (Y-m-d) dalam kalender, TANPA hari libur.
+     * Dipakai untuk menyusun pertemuan dan menghitung target.
+     */
+    public function tanggalEfektif(): array
+    {
+        if (! $this->punyaKalender()) {
+            return [];
+        }
+
+        $libur = [];
+        foreach ($this->libur()->pluck('tanggal') as $t) {
+            $libur[$t instanceof \DateTimeInterface ? $t->format('Y-m-d') : substr((string) $t, 0, 10)] = true;
+        }
+
+        $hasil = [];
+        $kursor = $this->tanggal_mulai->copy();
+
+        while ($kursor->lte($this->tanggal_selesai)) {
+            $kunci = $kursor->toDateString();
+
+            if (! isset($libur[$kunci])) {
+                $hasil[] = $kunci;
+            }
+
+            $kursor->addDay();
+        }
+
+        return $hasil;
+    }
+
+    /** Jumlah pekan efektif (pekan yang masih punya hari efektif). */
+    public function pekanEfektif(?array $tanggalEfektif = null): int
+    {
+        $tanggal = $tanggalEfektif ?? $this->tanggalEfektif();
+
+        if ($tanggal === []) {
+            return 0;
+        }
+
+        $pekan = [];
+
+        foreach ($tanggal as $t) {
+            $pekan[date('o-W', strtotime($t))] = true;
+        }
+
+        return count($pekan);
+    }
+
+    /**
+     * Berapa kali satu mapel SEHARUSNYA bertemu pada periode ini:
+     * slot jadwal mingguan × tanggal efektif (hari libur sudah dikeluarkan).
+     * Mapel tanpa jadwal = 0 — jangan menebak; isi jadwalnya dulu.
+     */
+    public function targetPertemuan(DiniyahMapel $mapel, ?array $tanggalEfektif = null): int
+    {
+        $efektif = $tanggalEfektif ?? $this->tanggalEfektif();
+
+        if ($efektif === []) {
+            return 0;
+        }
+
+        $slot = DiniyahJadwal::where('mapel_id', $mapel->id)->get();
+
+        if ($slot->isEmpty()) {
+            return 0;
+        }
+
+        $perHari = [];
+
+        foreach ($efektif as $t) {
+            $hari = (int) date('N', strtotime($t));
+            $perHari[$hari] = ($perHari[$hari] ?? 0) + 1;
+        }
+
+        $jumlah = 0;
+
+        foreach ($slot as $s) {
+            $jumlah += $perHari[(int) $s->hari] ?? 0;
+        }
+
+        return $jumlah;
     }
 }

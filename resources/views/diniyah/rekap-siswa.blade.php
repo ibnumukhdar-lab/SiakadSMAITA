@@ -29,9 +29,12 @@
                     </div>
                 </div>
                 <p class="dk-bantu">
-                    Kelas {{ $santri->kelas }} · tercatat <strong>{{ $tercatat }}</strong> dari <strong>{{ $harus }}</strong> pertemuan
+                    Kelas {{ $santri->kelas }} · tercatat <strong>{{ $tercatat }}</strong> dari <strong>{{ $harus }}</strong> pertemuan berjalan
                     · belum diisi <strong>{{ $belum }}</strong>
                     · kehadiran dari yang tercatat <strong>{{ $persen === null ? '—' : $persen . '%' }}</strong>
+                    @if($targetSemester > 0)
+                        · seharusnya <strong>{{ $targetSemester }}</strong> pertemuan pada semester ini
+                    @endif
                 </p>
                 <div class="dk-cari" style="margin-top:10px">
                     <a href="{{ route('diniyah.absensi.rekap', $terpilih ? ['periode' => $periode?->id, 'mapel' => $terpilih->id] : ['periode' => $periode?->id]) }}" class="dk-tombol sekunder">← Kembali ke rekap semester</a>

@@ -443,6 +443,12 @@ Route::middleware(['auth'])->group(function () {
             Route::post('diniyah/mapel', [App\Http\Controllers\DiniyahMapelController::class, 'store'])->name('diniyah.mapel.simpan');
             Route::put('diniyah/mapel/{id}', [App\Http\Controllers\DiniyahMapelController::class, 'update'])->where('id', '[0-9]+')->name('diniyah.mapel.perbarui');
             Route::patch('diniyah/mapel/{id}/status', [App\Http\Controllers\DiniyahMapelController::class, 'status'])->where('id', '[0-9]+')->name('diniyah.mapel.status');
+
+            // Jadwal mingguan per mapel + susun pertemuan dari kalender semester.
+            Route::get('diniyah/jadwal', [App\Http\Controllers\DiniyahJadwalController::class, 'index'])->name('diniyah.jadwal');
+            Route::post('diniyah/jadwal', [App\Http\Controllers\DiniyahJadwalController::class, 'store'])->name('diniyah.jadwal.simpan');
+            Route::post('diniyah/jadwal/susun', [App\Http\Controllers\DiniyahJadwalController::class, 'susun'])->name('diniyah.jadwal.susun');
+            Route::delete('diniyah/jadwal/{id}', [App\Http\Controllers\DiniyahJadwalController::class, 'destroy'])->where('id', '[0-9]+')->name('diniyah.jadwal.hapus');
         });
 
         // Periode (semester) — Kepala Diniyah
@@ -451,6 +457,11 @@ Route::middleware(['auth'])->group(function () {
             Route::post('diniyah/periode', [App\Http\Controllers\DiniyahPeriodeController::class, 'store'])->name('diniyah.periode.simpan');
             Route::patch('diniyah/periode/{id}/buka', [App\Http\Controllers\DiniyahPeriodeController::class, 'buka'])->where('id', '[0-9]+')->name('diniyah.periode.buka');
             Route::patch('diniyah/periode/{id}/tutup', [App\Http\Controllers\DiniyahPeriodeController::class, 'tutup'])->where('id', '[0-9]+')->name('diniyah.periode.tutup');
+
+            // Kalender semester + hari libur (dasar "pertemuan yang seharusnya ada").
+            Route::patch('diniyah/periode/{id}/kalender', [App\Http\Controllers\DiniyahPeriodeController::class, 'kalender'])->where('id', '[0-9]+')->name('diniyah.periode.kalender');
+            Route::post('diniyah/periode/{id}/libur', [App\Http\Controllers\DiniyahPeriodeController::class, 'liburTambah'])->where('id', '[0-9]+')->name('diniyah.periode.libur.tambah');
+            Route::delete('diniyah/periode/{id}/libur/{liburId}', [App\Http\Controllers\DiniyahPeriodeController::class, 'liburHapus'])->where(['id' => '[0-9]+', 'liburId' => '[0-9]+'])->name('diniyah.periode.libur.hapus');
         });
 
         // Nilai — musyrif/musyrifah mengisi, guru pengampu mengoreksi

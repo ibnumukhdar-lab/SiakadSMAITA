@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DiniyahAbsensi;
 use App\Models\DiniyahNilai;
 use App\Models\DiniyahPeriode;
+use App\Models\DiniyahPertemuan;
 use App\Models\Pengaturan;
 use App\Models\Siswa;
 use App\Models\User;
@@ -98,6 +99,11 @@ class DiniyahRaporController extends Controller
         $nilai = DiniyahNilai::untukRapor($siswa->id, $periode?->id);
         $rekap = DiniyahAbsensi::rekapSiswa($siswa->id, $periode?->id);
         $rekapMapel = DiniyahAbsensi::rekapSiswaPerMapel($siswa->id, $periode?->id);
+
+        // Penyebut yang jelas: berapa pertemuan yang SEHARUSNYA diikuti santri ini
+        // (semua pertemuan mapel yang mencakup kelasnya). Sisanya = tidak tercatat.
+        $rekap['terjadwal'] = DiniyahPertemuan::jumlahUntukSiswa($siswa->id, $periode?->id);
+        $rekap['tidak_tercatat'] = max(0, $rekap['terjadwal'] - $rekap['total']);
 
         return view('diniyah.rapot', [
             'siswa'        => $siswa,

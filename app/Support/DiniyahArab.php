@@ -37,6 +37,7 @@ class DiniyahArab
         'izin'         => ['الإذن', 'Izin'],
         'alpa'         => ['الغياب بلا عذر', 'Tanpa keterangan (alpa)'],
         'total_pertemuan' => ['مجموع الحصص', 'Jumlah pertemuan'],
+        'tidak_tercatat' => ['غير مُسجَّل', 'Tidak tercatat'],
         'catatan_pembina' => ['ملاحظة المربّي', 'Catatan pembina'],
         'kepala_sekolah' => ['مدير المدرسة', 'Kepala Sekolah'],
         'wali'         => ['وليّ الطالب', 'Wali santri'],

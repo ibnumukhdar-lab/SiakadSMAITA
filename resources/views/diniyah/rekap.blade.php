@@ -83,13 +83,40 @@
                     <strong>{{ $ringkasan['rataHadir'] === null ? '—' : $ringkasan['rataHadir'] . '%' }}</strong>.
                     Pertemuan yang belum diisi dihitung sebagai <em>belum diisi</em>, bukan alpa — rapor tidak dihukum oleh kesalahan administrasi.
                 </p>
+                @if($ringkasan['target'] > 0)
+                    <p class="dk-bantu">
+                        Seharusnya ada <strong>{{ $ringkasan['target'] }}</strong> pertemuan pada semester ini (jadwal × kalender, tanpa hari libur);
+                        tersusun <strong>{{ $ringkasan['pertemuan'] }}</strong>.
+                        @if($ringkasan['belumTersusun'] > 0)
+                            <strong style="color:#b45309">{{ $ringkasan['belumTersusun'] }} belum tersusun.</strong>
+                        @endif
+                        @if(auth()->user()->can('kelola-mapel-diniyah'))
+                            <a href="{{ route('diniyah.jadwal') }}" style="color:#1f3a5f; font-weight:800">Buka jadwal &amp; susun pertemuan →</a>
+                        @endif
+                    </p>
+                @else
+                    <p class="dk-bantu">
+                        <strong style="color:#b45309">Target pertemuan belum bisa dihitung</strong> — kalender semester dan/atau jadwal mingguan belum diisi.
+                        @if(auth()->user()->can('kelola-mapel-diniyah'))
+                            <a href="{{ route('diniyah.jadwal') }}" style="color:#1f3a5f; font-weight:800">Isi jadwal →</a>
+                        @endif
+                        @if(auth()->user()->can('kelola-periode-diniyah'))
+                            <a href="{{ route('diniyah.periode') }}" style="color:#1f3a5f; font-weight:800">Isi kalender →</a>
+                        @endif
+                    </p>
+                @endif
+                <p class="dk-bantu">
+                    Kehadiran terhadap pertemuan yang sudah berjalan:
+                    <strong>{{ $ringkasan['rataTerjadwal'] === null ? '—' : $ringkasan['rataTerjadwal'] . '%' }}</strong>
+                    (hadir dibagi seluruh pertemuan yang tanggalnya sudah lewat).
+                </p>
             </div>
 
             {{-- Pertemuan belum lengkap --}}
             <div class="dk-kartu">
                 <h2>
                     Pertemuan yang belum lengkap
-                    <span class="dk-ket">Absensi yang terlewat bisa dilengkapi dari sini. "Isi cepat" hanya muncul bila pertemuan itu belum punya catatan sama sekali.</span>
+                    <span class="dk-ket">Absensi yang terlewat bisa dilengkapi dari sini. Hanya pertemuan yang tanggalnya sudah lewat yang ditampilkan; "Isi cepat" muncul bila pertemuan itu belum punya catatan sama sekali.</span>
                 </h2>
 
                 @if($kurang->isEmpty())
@@ -201,7 +228,8 @@
                                     &nbsp; Hadir {{ $b->hadir }} · Sakit {{ $b->sakit }} · Izin {{ $b->izin }} · Alpa {{ $b->alpa }}
                                 </p>
                                 <p class="dk-meta" style="margin-top:4px">
-                                    Belum diisi {{ $b->belum }} dari {{ $b->harus }} pertemuan
+                                    Belum diisi {{ $b->belum }} dari {{ $b->harus }} pertemuan berjalan
+                                    @if($b->target > 0) · seharusnya {{ $b->target }} pertemuan semester ini @endif
                                     @if($b->persen !== null) · kehadiran {{ $b->persen }}% @endif
                                 </p>
                                 <div class="dk-cari" style="margin-top:10px">
@@ -218,7 +246,7 @@
                                 <colgroup>
                                     <col style="width:52px"><col><col style="width:70px">
                                     <col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px">
-                                    <col style="width:110px"><col style="width:90px">
+                                    <col style="width:90px"><col style="width:110px"><col style="width:90px">
                                 </colgroup>
                                 <thead>
                                     <tr>
@@ -229,6 +257,7 @@
                                         <th class="dk-tengah">Sakit</th>
                                         <th class="dk-tengah">Izin</th>
                                         <th class="dk-tengah">Alpa</th>
+                                        <th class="dk-tengah">Terjadwal</th>
                                         <th class="dk-tengah">Belum diisi</th>
                                         <th class="dk-tengah">% Hadir</th>
                                     </tr>
@@ -245,6 +274,7 @@
                                             <td class="dk-tengah">{{ $b->sakit }}</td>
                                             <td class="dk-tengah">{{ $b->izin }}</td>
                                             <td class="dk-tengah">{{ $b->alpa }}</td>
+                                            <td class="dk-tengah">{{ $b->target > 0 ? $b->target : '—' }}</td>
                                             <td class="dk-tengah">
                                                 @if($b->belum > 0)
                                                     <span class="dk-cip-status st-kosong">{{ $b->belum }} dari {{ $b->harus }}</span>

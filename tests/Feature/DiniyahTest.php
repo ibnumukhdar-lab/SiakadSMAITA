@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\AsramaKamar;
 use App\Models\DiniyahAbsensi;
+use App\Models\DiniyahJadwal;
 use App\Models\DiniyahMapel;
 use App\Models\DiniyahNilai;
 use App\Models\DiniyahPeriode;
+use App\Models\DiniyahPeriodeLibur;
 use App\Models\DiniyahPertemuan;
 use App\Models\Siswa;
 use App\Models\User;
@@ -631,5 +633,167 @@ class DiniyahTest extends TestCase
         $this->periode();
 
         $this->actingAs($guru)->get(route('diniyah.absensi.rekap'))->assertForbidden();
+    }
+
+    // =================================================================
+    //  7. Kalender semester + jadwal mingguan → target & pertemuan nyata
+    // =================================================================
+
+    /** Periode dua pekan mulai Senin pekan ini, dengan satu hari libur. */
+    private function periodeDuaPekan(): array
+    {
+        $mulai = now()->startOfWeek();
+        $selesai = $mulai->copy()->addDays(13);
+
+        $periode = DiniyahPeriode::create([
+            'nama'            => 'Semester Uji Kalender',
+            'semester'        => 's1',
+            'tahun_ajaran'    => '2026/2027',
+            'terbuka'         => true,
+            'tanggal_mulai'   => $mulai->toDateString(),
+            'tanggal_selesai' => $selesai->toDateString(),
+        ]);
+
+        $libur = DiniyahPeriodeLibur::create([
+            'periode_id' => $periode->id,
+            'tanggal'    => $mulai->copy()->addDays(7)->toDateString(), // Senin pekan ke-2
+            'keterangan' => 'libur uji',
+        ]);
+
+        return [$periode, $mulai, $selesai, $libur];
+    }
+
+    public function test_target_pertemuan_dihitung_dari_jadwal_dan_kalender(): void
+    {
+        [$periode, $mulai] = $this->periodeDuaPekan();
+
+        $berjadwal = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif']);
+        DiniyahJadwal::create(['mapel_id' => $berjadwal->id, 'hari' => 1, 'jam_ke' => 1]); // Senin
+        DiniyahJadwal::create(['mapel_id' => $berjadwal->id, 'hari' => 3, 'jam_ke' => 2]); // Rabu
+
+        // Senin pekan 1, Rabu pekan 1, Senin pekan 2 (LIBUR), Rabu pekan 2 = 3.
+        $this->assertSame(3, $periode->targetPertemuan($berjadwal));
+        $this->assertSame(2, $periode->pekanEfektif());
+        $this->assertSame(13, count($periode->tanggalEfektif()));
+
+        // Mapel tanpa jadwal = target 0: sistem tidak menebak, jadwal diisi dulu.
+        $tanpaJadwal = DiniyahMapel::create(['nama' => 'Fiqih', 'status' => 'aktif', 'jp_pekan' => 2]);
+        $this->assertSame(0, $periode->targetPertemuan($tanpaJadwal));
+
+        // Tanpa kalender, target 0 (tidak menebak).
+        $polos = DiniyahPeriode::create(['nama' => 'Tanpa Kalender', 'semester' => 's2']);
+        $this->assertFalse($polos->punyaKalender());
+        $this->assertSame(0, $polos->targetPertemuan($berjadwal));
+    }
+
+    public function test_susun_pertemuan_dari_jadwal_melewati_libur_dan_aman_diulang(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah', 'absensi-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+        [$periode, $mulai] = $this->periodeDuaPekan();
+
+        $mapel = DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif']);
+        DB::table('diniyah_mapel_kelas')->insert(['mapel_id' => $mapel->id, 'kelas' => 'X']);
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.simpan'), [
+            'mapel_id' => $mapel->id, 'hari' => 1, 'jam_ke' => 1,
+        ])->assertRedirect();
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.simpan'), [
+            'mapel_id' => $mapel->id, 'hari' => 3, 'jam_ke' => 2,
+        ])->assertRedirect();
+
+        // JP/pekan mengikuti jumlah slot.
+        $this->assertSame(2, $mapel->fresh()->jp_pekan);
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.susun'), ['periode' => $periode->id])
+            ->assertRedirect(route('diniyah.jadwal'));
+
+        $this->assertSame(3, DiniyahPertemuan::where('periode_id', $periode->id)->count());
+        // Senin pekan kedua libur → tidak dibuat.
+        $this->assertDatabaseMissing('diniyah_pertemuan', [
+            'mapel_id' => $mapel->id,
+            'tanggal'  => $mulai->copy()->addDays(7)->toDateString(),
+        ]);
+        $this->assertNotNull(DiniyahPertemuan::where('periode_id', $periode->id)->first()->jadwal_id);
+
+        // Dijalankan lagi: tidak menambah baris kembar.
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.susun'), ['periode' => $periode->id])
+            ->assertRedirect();
+        $this->assertSame(3, DiniyahPertemuan::where('periode_id', $periode->id)->count());
+
+        // Pertemuan yang sudah berisi absensi tidak disentuh.
+        $pertemuan = DiniyahPertemuan::where('periode_id', $periode->id)->first();
+        $santri = $this->siswa('Santri Kalender', 'X');
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan->id, 'siswa_id' => $santri->id, 'status' => 'izin']);
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.susun'), ['periode' => $periode->id]);
+        $this->assertDatabaseHas('diniyah_absensi', ['pertemuan_id' => $pertemuan->id, 'siswa_id' => $santri->id, 'status' => 'izin']);
+    }
+
+    public function test_susun_pertemuan_ditolak_bila_kalender_kosong(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah', 'absensi-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+        $periode = DiniyahPeriode::create(['nama' => 'Tanpa Kalender', 'semester' => 's2', 'terbuka' => true]);
+        DiniyahMapel::create(['nama' => 'Nahwu', 'status' => 'aktif']);
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.susun'), ['periode' => $periode->id])
+            ->assertSessionHas('error');
+
+        $this->assertSame(0, DiniyahPertemuan::count());
+    }
+
+    public function test_pertemuan_mendatang_tidak_dihitung_belum_diisi(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'absensi-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(1, 1);
+
+        // Pertemuan kemarin sudah diisi lengkap; pertemuan 3 hari lagi belum bisa diisi.
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'hadir']);
+
+        $depan = DiniyahPertemuan::create([
+            'periode_id' => $periode->id,
+            'mapel_id' => $mapel->id,
+            'tanggal' => now()->addDays(3)->toDateString(),
+            'jam_ke' => 5,
+        ]);
+
+        $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.absensi.rekap'))
+            ->assertOk()
+            ->assertSee('Semua pertemuan pada saringan ini sudah lengkap')
+            ->assertDontSee($depan->tanggal->format('d/m/Y'));
+    }
+
+    public function test_rapot_menulis_jumlah_pertemuan_dan_tidak_tercatat(): void
+    {
+        $this->peran(['Super Admin' => ['buka-menu-diniyah', 'cetak-rapor-diniyah']]);
+        [$periode, $mapel, $santri, $pertemuan] = $this->bahanRekap(1, 2);
+
+        DiniyahAbsensi::create(['pertemuan_id' => $pertemuan[0]->id, 'siswa_id' => $santri[0]->id, 'status' => 'hadir']);
+
+        $superAdmin = User::create(['name' => 'Super Admin', 'email' => 'sa2@test.id', 'password' => bcrypt('rahasia')]);
+        $superAdmin->assignRole('Super Admin');
+
+        $jawaban = $this->actingAs($superAdmin)->get(route('diniyah.rapor.cetak', ['siswa' => $santri[0]->id]));
+
+        $jawaban->assertOk()
+            ->assertSee('Tidak tercatat')
+            ->assertSee('Jumlah pertemuan');
+
+        // 2 pertemuan terjadwal, 1 tercatat → tidak tercatat 1.
+        $this->assertStringContainsString('غير مُسجَّل', $jawaban->getContent());
+    }
+
+    public function test_jadwal_hanya_untuk_pengelola_mapel(): void
+    {
+        $this->peran([
+            'Musyrif' => ['buka-menu-diniyah', 'absensi-diniyah', 'nilai-diniyah'],
+            'Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah'],
+        ]);
+        $this->periode();
+
+        $this->actingAs($this->musyrif())->get(route('diniyah.jadwal'))->assertForbidden();
+        $this->actingAs($this->kepalaDiniyah())->get(route('diniyah.jadwal'))->assertOk();
     }
 }

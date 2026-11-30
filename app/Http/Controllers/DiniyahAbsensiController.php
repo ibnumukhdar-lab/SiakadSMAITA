@@ -194,6 +194,13 @@ class DiniyahAbsensiController extends Controller
         $terpilih = $mapelId ? $mapelSantri->firstWhere('id', $mapelId) : null;
         $dipakai = $terpilih ? collect([$terpilih]) : $mapelSantri;
 
+        $efektif = $periode?->tanggalEfektif() ?? [];
+        $targetSemester = 0;
+
+        foreach ($dipakai as $m) {
+            $targetSemester += $periode ? $periode->targetPertemuan($m, $efektif) : 0;
+        }
+
         $pertemuan = $dipakai->isEmpty() ? collect() : DiniyahPertemuan::with('mapel')
             ->whereIn('mapel_id', $dipakai->pluck('id')->all())
             ->when($periode, fn ($q) => $q->where('periode_id', $periode->id))
@@ -241,6 +248,7 @@ class DiniyahAbsensiController extends Controller
             'harus'       => $harus,
             'belum'       => max(0, $harus - $tercatat),
             'persen'      => $tercatat > 0 ? (int) round($hitung['hadir'] / $tercatat * 100) : null,
+            'targetSemester' => $targetSemester,
             'hanyaKosong' => $request->boolean('kosong'),
         ]);
     }
@@ -372,7 +380,7 @@ class DiniyahAbsensiController extends Controller
         $data = $this->susunRekap($request);
 
         $teks = "\xEF\xBB\xBF";
-        $teks .= "Nama santri,Kelas,Hadir,Sakit,Izin,Alpa,Tercatat,Pertemuan,Belum diisi,% Hadir\n";
+        $teks .= "Nama santri,Kelas,Hadir,Sakit,Izin,Alpa,Tercatat,Pertemuan,Berlalu,Belum diisi,% Hadir,Target semester\n";
 
         foreach ($data['santriRingkas'] as $b) {
             $teks .= implode(',', [
@@ -384,6 +392,7 @@ class DiniyahAbsensiController extends Controller
                 $b->alpa,
                 $b->tercatat,
                 $b->harus,
+                $b->target,
                 $b->belum,
                 $b->persen === null ? '' : $b->persen,
             ]) . "\n";
@@ -431,6 +440,14 @@ class DiniyahAbsensiController extends Controller
 
         foreach ($semuaMapel as $m) {
             $santriPerMapel[$m->id] = $m->santriUntukPengguna($pengguna);
+        }
+
+        // Target pertemuan per mapel = jadwal mingguan × kalender (tanpa libur).
+        $efektif = $periode?->tanggalEfektif() ?? [];
+        $targetMapel = [];
+
+        foreach ($semuaMapel as $m) {
+            $targetMapel[$m->id] = $periode ? $periode->targetPertemuan($m, $efektif) : 0;
         }
 
         // Pengelola melihat semua mapel; musyrif hanya mapel yang ada santri binaannya.
@@ -486,11 +503,14 @@ class DiniyahAbsensiController extends Controller
                 'hitung'   => $hitung,
                 'tercatat' => array_sum($hitung),
                 'harus'    => count($santriPerMapel[$p->mapel_id] ?? []),
+                'lewat'    => $p->tanggal->lte(now()->startOfDay()),
             ];
         });
 
+        // Yang "belum lengkap" hanya pertemuan yang tanggalnya sudah lewat —
+        // pertemuan mendatang memang belum bisa diisi.
         $kurang = $daftarPertemuan
-            ->filter(fn ($p) => $p->harus > 0 && $p->tercatat < $p->harus)
+            ->filter(fn ($p) => $p->lewat && $p->harus > 0 && $p->tercatat < $p->harus)
             ->values();
 
         // Himpunan santri pada mapel yang sedang dilihat.
@@ -541,14 +561,18 @@ class DiniyahAbsensiController extends Controller
             }
         }
 
-        $pertemuanPerMapel = $pertemuan->groupBy('mapel_id')->map->count();
+        $pertemuanPerMapel = $pertemuan->filter(fn ($p) => $p->tanggal->lte(now()->startOfDay()))
+            ->groupBy('mapel_id')
+            ->map->count();
 
-        $santriRingkas = $santri->map(function ($s) use ($dipakai, $santriPerMapel, $pertemuanPerMapel, $perSantri) {
+        $santriRingkas = $santri->map(function ($s) use ($dipakai, $santriPerMapel, $pertemuanPerMapel, $perSantri, $targetMapel) {
             $harus = 0;
+            $target = 0;
 
             foreach ($dipakai as $m) {
                 if (in_array($s->id, $santriPerMapel[$m->id], true)) {
                     $harus += (int) ($pertemuanPerMapel[$m->id] ?? 0);
+                    $target += (int) ($targetMapel[$m->id] ?? 0);
                 }
             }
 
@@ -567,12 +591,23 @@ class DiniyahAbsensiController extends Controller
                 'alpa'     => $alpa,
                 'tercatat' => $tercatat,
                 'harus'    => $harus,
+                'target'   => $target,
                 'belum'    => max(0, $harus - $tercatat),
                 'persen'   => $tercatat > 0 ? (int) round($hadir / $tercatat * 100) : null,
             ];
         })->values();
 
         $punyaPersen = $santriRingkas->filter(fn ($b) => $b->persen !== null);
+
+        $targetTotal = 0;
+
+        foreach ($dipakai as $m) {
+            $targetTotal += (int) ($targetMapel[$m->id] ?? 0);
+        }
+
+        $tersusun = $daftarPertemuan->count();
+        $totalHadir = (int) $santriRingkas->sum('hadir');
+        $totalHarus = (int) $santriRingkas->sum('harus');
 
         return [
             'periode'        => $periode,
@@ -591,11 +626,14 @@ class DiniyahAbsensiController extends Controller
                 'mapel'   => $terpilih?->id,
             ]),
             'ringkasan'      => [
-                'pertemuan'    => $daftarPertemuan->count(),
-                'kurang'       => $kurang->count(),
-                'santri'       => $santriRingkas->count(),
-                'selKosong'    => (int) $santriRingkas->sum('belum'),
-                'rataHadir'    => $punyaPersen->isEmpty() ? null : (int) round($punyaPersen->avg('persen')),
+                'pertemuan'     => $tersusun,
+                'kurang'        => $kurang->count(),
+                'santri'        => $santriRingkas->count(),
+                'selKosong'     => (int) $santriRingkas->sum('belum'),
+                'target'        => $targetTotal,
+                'belumTersusun' => max(0, $targetTotal - $tersusun),
+                'rataHadir'     => $punyaPersen->isEmpty() ? null : (int) round($punyaPersen->avg('persen')),
+                'rataTerjadwal' => $totalHarus > 0 ? (int) round($totalHadir / $totalHarus * 100) : null,
             ],
         ];
     }

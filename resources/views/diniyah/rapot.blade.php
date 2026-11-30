@@ -231,9 +231,13 @@
                             <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 10px; color: #64748b;">(Alpa)</span></td>
                             <td class="tengah angka">{{ $rekap['alpa'] }}</td>
                         </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">{{ $L('tidak_tercatat') }} <span style="font-family: Inter; font-size: 10px; color: #64748b;">(Tidak tercatat)</span></td>
+                            <td class="tengah angka">{{ $rekap['tidak_tercatat'] }}</td>
+                        </tr>
                         <tr class="baris-jumlah">
                             <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 10px; color: #64748b;">(Jumlah pertemuan)</span></td>
-                            <td class="tengah angka">{{ $rekap['total'] }}</td>
+                            <td class="tengah angka">{{ $rekap['terjadwal'] ?? $rekap['total'] }}</td>
                         </tr>
                     </tbody>
                 </table>

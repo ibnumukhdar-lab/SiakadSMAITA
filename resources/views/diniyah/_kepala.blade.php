@@ -10,6 +10,7 @@
         : \App\Models\DiniyahPeriode::aktifSekarang();
     $dk_tabs = [
         ['mapel',   'Mata Pelajaran', 'diniyah.mapel',   'kelola-mapel-diniyah'],
+        ['jadwal',  'Jadwal',         'diniyah.jadwal',  'kelola-mapel-diniyah'],
         ['periode', 'Periode',        'diniyah.periode', 'kelola-periode-diniyah'],
         ['absensi', 'Absensi',        'diniyah.absensi', 'absensi-diniyah'],
         ['rekap',   'Rekap Semester', 'diniyah.absensi.rekap', 'absensi-diniyah'],

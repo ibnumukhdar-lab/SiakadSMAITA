@@ -27,6 +27,36 @@ class DiniyahPertemuan extends Model
         return $this->hasMany(DiniyahAbsensi::class, 'pertemuan_id');
     }
 
+    public function jadwal()
+    {
+        return $this->belongsTo(DiniyahJadwal::class, 'jadwal_id');
+    }
+
+    /**
+     * Jumlah pertemuan yang SEHARUSNYA diikuti seorang santri pada satu periode:
+     * semua pertemuan dari mapel yang mencakup kelasnya. Dipakai rapor untuk
+     * memastikan "hadir x dari N" punya penyebut yang jelas.
+     */
+    public static function jumlahUntukSiswa(int $siswaId, ?int $periodeId = null): int
+    {
+        $kelas = DB::table('siswas')->where('id', $siswaId)->value('kelas');
+
+        if (! $kelas) {
+            return 0;
+        }
+
+        $mapelIds = DB::table('diniyah_mapel_kelas')->where('kelas', $kelas)->pluck('mapel_id')->all();
+
+        if ($mapelIds === []) {
+            return 0;
+        }
+
+        return static::query()
+            ->whereIn('mapel_id', $mapelIds)
+            ->when($periodeId, fn ($q) => $q->where('periode_id', $periodeId))
+            ->count();
+    }
+
     /** Rekap status pada pertemuan ini. */
     public function rekap(): array
     {
