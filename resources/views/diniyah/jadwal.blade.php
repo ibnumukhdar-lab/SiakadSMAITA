@@ -73,6 +73,7 @@
                         <div class="dk-item" style="margin-top:10px">
                             <div style="min-width:0; flex:1 1 200px">
                                 <p style="margin:0; font-size:13.5px; font-weight:800; color:#1e293b">{{ $r->mapel->nama }}</p>
+                                <p class="dk-meta" style="margin:2px 0 0">{{ $r->mapel->guruTampil() }}</p>
                                 <p class="dk-meta" style="margin:2px 0 0">
                                     {{ implode(', ', $r->mapel->daftarKelas()) }}
                                     @if($r->slot->isNotEmpty())
@@ -186,6 +187,7 @@
                         @foreach($ringkas as $r)
                             <div class="dk-baris-santri">
                                 <p class="dk-nama">{{ $r->mapel->nama }}</p>
+                                <p class="dk-meta" style="margin-top:2px">{{ $r->mapel->guruTampil() }}</p>
                                 <p class="dk-meta" style="margin-top:4px">
                                     <span class="dk-pil">{{ implode(', ', $r->mapel->daftarKelas()) }}</span>
                                     &nbsp; {{ $r->santri }} santri
@@ -228,7 +230,10 @@
                                 <tbody>
                                     @foreach($ringkas as $r)
                                         <tr>
-                                            <td class="nama">{{ $r->mapel->nama }}</td>
+                                            <td class="nama">
+                                                {{ $r->mapel->nama }}
+                                                <span style="display:block; font-size:11.5px; font-weight:600; color:#64748b">{{ $r->mapel->guruTampil() }}</span>
+                                            </td>
                                             <td class="dk-tengah">{{ implode(', ', $r->mapel->daftarKelas()) }}</td>
                                             <td class="dk-tengah">{{ $r->santri }}</td>
                                             <td>
