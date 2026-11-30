@@ -37,6 +37,14 @@ class DiniyahArab
         ]);
     }
 
+    /** Nomor semester dalam angka Hindi: 's1' → '١', 's2' → '٢'. */
+    public static function semesterAngka(?string $semester): string
+    {
+        $nomor = ltrim((string) $semester, 'sS');
+
+        return $nomor === '' ? '—' : self::angka($nomor);
+    }
+
     /** Label tetap pada rapor: kunci => [arab, indonesia]. */
     public const LABEL = [
         'mapel'        => ['المادة الدراسية', 'Mata pelajaran'],

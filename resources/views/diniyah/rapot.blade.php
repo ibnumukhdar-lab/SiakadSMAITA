@@ -145,7 +145,7 @@
         </tr>
         <tr>
             <td class="lb">{{ $L('semester') }}<span class="lb-id">Semester</span></td>
-            <td class="isi"><span class="arab">{{ DiniyahArab::semesterArab($periode?->semester) }}</span> ({{ DiniyahArab::angka($periode->semester ?? '-') }})</td>
+            <td class="isi"><span class="arab">{{ DiniyahArab::semesterArab($periode?->semester) }}</span> ({{ DiniyahArab::semesterAngka($periode?->semester) }})</td>
             <td class="lb">{{ $L('tahun') }}<span class="lb-id">Tahun ajaran</span></td>
             <td class="isi">{{ DiniyahArab::angka($tahunHijriah) }} / {{ DiniyahArab::angka($periode->tahun_ajaran ?? \App\Models\DiniyahPeriode::tahunAjaranKalender()) }} م</td>
         </tr>
