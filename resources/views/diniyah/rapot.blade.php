@@ -42,7 +42,9 @@
         .nama-arab { font-family: Amiri, serif; direction: rtl; font-size: 19px; font-weight: 700; }
         .blok { margin-top: 18px; }
         .blok > h2 { font-family: Amiri, serif; font-size: 17px; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
-        .blok > h2 .nomor { display: inline-block; font-family: Amiri, serif; font-size: 15px; font-weight: 700; color: #0f172a; margin-inline-end: 5px; }
+        .blok > h2 { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+        .blok > h2 .nomor { display: inline-block; flex: 0 0 auto; min-width: 22px; padding: 1px 0; border: 1px solid #94a3b8; border-radius: 5px; font-family: Amiri, serif; font-size: 13px; line-height: 1.25; font-weight: 700; color: #0f172a; text-align: center; }
+        .blok > h2 span:not(.nomor) { flex: 1 1 100%; }
         .blok > h2 span { display: block; font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
         table.tabel th, table.tabel td { border: 1px solid #94a3b8; padding: 5px 7px; font-size: 12.5px; text-align: right; }
         table.tabel th { background: #f1f5f9; font-family: Amiri, serif; font-size: 15px; }
@@ -150,7 +152,7 @@
 
     {{-- A. NILAI PER MATA PELAJARAN --}}
     <div class="blok">
-        <h2><span class="nomor">أ.</span>{{ $L('hasil_belajar') }}<span>Nilai mata pelajaran kajian diniyah</span></h2>
+        <h2><span class="nomor">أ</span>{{ $L('hasil_belajar') }}<span>Nilai mata pelajaran kajian diniyah</span></h2>
 
         <table class="tabel">
             <thead>
@@ -200,7 +202,7 @@
 
     {{-- B. KEHADIRAN --}}
     <div class="blok">
-        <h2><span class="nomor">ب.</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
+        <h2><span class="nomor">ب</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
 
         <div>
             <table class="tabel">
