@@ -390,7 +390,13 @@ class DiniyahTest extends TestCase
             ->assertSee('أحمد دحلان', false)           // transliterasi nama
             ->assertSee('Ahmad Dahlan')                // nama latin
             ->assertSee('سجلّ الحضور والغياب', false)  // rekap kehadiran
-            ->assertSee('Izin');
+            ->assertSee('Izin')
+
+            // Tanpa kop sekolah & tanpa tanda tangan Kepala Sekolah / wali santri:
+            // cukup Kepala Kulliyyat Diiniyyah.
+            ->assertDontSee('Kepala Sekolah')
+            ->assertDontSee('Wali santri')
+            ->assertSee('Kepala Kulliyyat Diiniyyah');
 
         // Nilai & predikat + rekap hadir dihitung dari absensi.
         $this->assertStringContainsString('88', $jawaban->getContent());

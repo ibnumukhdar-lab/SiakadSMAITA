@@ -112,7 +112,6 @@ class DiniyahRaporController extends Controller
             'rekap'        => $rekap,
             'rekapMapel'   => $rekapMapel,
             'pengaturan'   => Pengaturan::first(),
-            'kepala'       => $this->pejabat('Kepala Sekolah'),
             'kepalaDiniyah' => $this->pejabat('Kepala Diniyah'),
             'kamar'        => $this->kamar($siswa->id),
             'kembaliKe'    => $request->input('kembaliKe'),
