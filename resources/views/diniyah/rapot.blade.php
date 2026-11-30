@@ -220,10 +220,6 @@
                         <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
                         <td class="tengah angka">{{ DiniyahArab::angka($rekap['alpa']) }}</td>
                     </tr>
-                    <tr>
-                        <td class="arab" style="font-size: 15px;">{{ $L('tidak_tercatat') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Tidak tercatat)</span></td>
-                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['tidak_tercatat']) }}</td>
-                    </tr>
                     <tr class="baris-jumlah">
                         <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
                         <td class="tengah angka">{{ DiniyahArab::angka($rekap['terjadwal'] ?? $rekap['total']) }}</td>

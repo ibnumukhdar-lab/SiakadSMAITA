@@ -846,11 +846,11 @@ class DiniyahTest extends TestCase
         $jawaban = $this->actingAs($superAdmin)->get(route('diniyah.rapor.cetak', ['siswa' => $santri[0]->id]));
 
         $jawaban->assertOk()
-            ->assertSee('Tidak tercatat')
+            ->assertDontSee('Tidak tercatat')
             ->assertSee('Jumlah pertemuan');
 
-        // 2 pertemuan terjadwal, 1 tercatat → tidak tercatat 1.
-        $this->assertStringContainsString('غير مُسجَّل', $jawaban->getContent());
+        // 2 pertemuan terjadwal, 1 tercatat → tidak tercatat 1 (hanya di data, tidak dicetak).
+        $this->assertStringNotContainsString('غير مُسجَّل', $jawaban->getContent());
     }
 
     public function test_jadwal_hanya_untuk_pengelola_mapel(): void
