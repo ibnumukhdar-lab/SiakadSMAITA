@@ -92,7 +92,29 @@
             body { background: #fff; }
             .bar { display: none !important; }
             .hal { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
-            @page { size: A4; margin: 14mm; }
+            /* Dipadatkan supaya 1 santri = 1 halaman A4 */
+            .judul { font-size: 17px; padding-bottom: 5px; }
+            .judul-id { font-size: 8.5px; }
+            .identitas { margin-top: 6px; }
+            .identitas td { padding: 1px 5px; font-size: 11.5px; }
+            .identitas .lb { font-size: 13px; }
+            .identitas .lb-id { font-size: 8px; }
+            .nama-arab { font-size: 16px; }
+            .blok { margin-top: 9px; }
+            .blok > h2 span { font-size: 8.5px; }
+            table.tabel td { padding: 2px 6px !important; font-size: 11px !important; }
+            table.tabel th { padding: 2px 6px !important; font-size: 12px !important; }
+            table.tabel td .arab { font-size: 12px !important; line-height: 1.15; }
+            .catatan-box { padding: 6px 9px; }
+            .catatan-box p { font-size: 10.5px !important; margin-top: 4px !important; }
+            .dua-kolom { gap: 12px; }
+            .ttd { margin-top: 10px; }
+            .ttd .peran { font-size: 12.5px; }
+            .ttd .peran-id { font-size: 8px; }
+            .ttd .ruang { height: 26px; }
+            .ttd .nama { font-size: 11px; }
+            .kaki { margin-top: 8px; font-size: 8.5px; }
+            @page { size: A4; margin: 12mm; }
         }
     </style>
 </head>

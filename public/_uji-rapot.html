@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف الدرجات — Rapor Diniyah Ahmad Nabil Arif Syaifuddin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #e2e8f0; font-family: Inter, system-ui, sans-serif; color: #0f172a; direction: rtl; text-align: right; }
+        /* Bilah tombol tetap LTR supaya urutan tombol wajar */
+        .bar { max-width: 820px; margin: 16px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; direction: ltr; }
+        .bar a, .bar button { font: inherit; font-size: 12.5px; font-weight: 800; padding: 8px 14px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; cursor: pointer; text-decoration: none; }
+        .bar button { background: #1e293b; color: #fff; border-color: #1e293b; }
+        .hal { max-width: 820px; margin: 16px auto 32px; background: #fff; padding: 34px 38px; box-shadow: 0 1px 3px rgba(15,23,42,.15); }
+        .arab { font-family: Amiri, serif; direction: rtl; }
+        .judul { text-align: center; margin: 0 0 6px; padding-bottom: 9px; border-bottom: 2px solid #0f172a; font-family: Amiri, serif; font-size: 21px; font-weight: 700; }
+        .judul-id { text-align: center; font-size: 10px; font-weight: 600; color: #94a3b8; }
+        table { border-collapse: collapse; width: 100%; }
+        .identitas { margin-top: 16px; }
+        .identitas td { padding: 3px 6px; vertical-align: top; font-size: 12.5px; }
+        .identitas .lb { font-family: Amiri, serif; font-size: 15px; font-weight: 700; white-space: nowrap; width: 150px; }
+        .identitas .lb-id { display: block; font-family: Inter, sans-serif; font-size: 9px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        .identitas .isi { font-weight: 800; }
+        .nama-arab { font-family: Amiri, serif; direction: rtl; font-size: 19px; font-weight: 700; }
+        .blok { margin-top: 18px; }
+        .blok > h2 { font-family: Amiri, serif; font-size: 17px; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
+        .blok > h2 span { display: block; font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        table.tabel th, table.tabel td { border: 1px solid #94a3b8; padding: 5px 7px; font-size: 12.5px; text-align: right; }
+        table.tabel th { background: #f1f5f9; font-family: Amiri, serif; font-size: 15px; }
+        table.tabel th span { display: block; font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        .tengah { text-align: center; }
+        .angka { font-weight: 800; }
+        .predikat { font-family: Amiri, serif; font-size: 15px; }
+        .predikat-id { display: block; font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        .baris-jumlah td { background: #f8fafc; font-weight: 800; }
+        .dua-kolom { display: flex; gap: 16px; flex-wrap: wrap; }
+        .dua-kolom > div { flex: 1 1 320px; }
+        .ttd { display: flex; gap: 18px; margin-top: 34px; text-align: center; }
+        .ttd > div { flex: 1; }
+        .ttd.tunggal { justify-content: flex-end; }
+        .ttd.tunggal > div { flex: 0 1 260px; }
+        .ttd .peran { font-family: Amiri, serif; font-size: 15px; }
+        .ttd .peran-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
+        .ttd .ruang { height: 62px; }
+        .ttd .nama { font-weight: 800; font-size: 12.5px; border-top: 1px solid #94a3b8; padding-top: 3px; }
+        .catatan-box { border: 1px solid #94a3b8; padding: 9px 11px; height: 100%; }
+        .catatan-box .judul-kecil { font-family: Amiri, serif; font-size: 15px; font-weight: 700; }
+        .catatan-box .judul-kecil-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
+        .kaki { margin-top: 16px; font-size: 9px; font-weight: 600; color: #94a3b8; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+        /* Layar kecil (HP): rapor tetap terbaca tanpa geser ke samping.
+           Cetak tetap A4 (lihat @media print di bawah). */
+        @media (max-width: 640px) {
+            body { overflow-x: hidden; }
+            .bar { margin: 10px auto 0; padding: 0 12px; }
+            .bar a, .bar button { font-size: 12px; padding: 8px 12px; }
+            .hal { max-width: 100%; margin: 10px auto 20px; padding: 16px 14px; }
+            .judul { font-size: 18px; }
+            table.identitas, table.identitas tbody, table.identitas tr, table.identitas td { display: block; width: 100%; }
+            table.identitas tr { margin-bottom: 6px; }
+            .identitas .lb { width: auto; white-space: normal; font-size: 14px; }
+            .identitas .isi { padding-left: 0; }
+            .nama-arab { font-size: 17px; }
+            .dua-kolom { display: block; }
+            .dua-kolom > div + div { margin-top: 12px; }
+            .ttd { flex-direction: column; gap: 26px; margin-top: 24px; }
+            table.tabel th, table.tabel td { font-size: 11px; padding: 4px 5px; }
+            table.tabel th { font-size: 13px; }
+            .hal table { table-layout: auto; }
+        }
+
+        @media print {
+            body { background: #fff; }
+            .bar { display: none !important; }
+            .hal { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
+
+            .judul { font-size: 19px; padding-bottom: 6px; }
+            .judul-id { font-size: 9px; }
+            .identitas { margin-top: 8px; }
+            .identitas td { padding: 2px 6px; font-size: 12px; }
+            .identitas .lb { font-size: 14px; }
+            .blok { margin-top: 11px; }
+            table.tabel th, table.tabel td { padding: 3px 6px; font-size: 11.5px; }
+            table.tabel th { font-size: 13px; }
+            .catatan-box { padding: 6px 9px; }
+            .dua-kolom { gap: 12px; }
+            .ttd { margin-top: 16px; }
+            .ttd .ruang { height: 38px; }
+            .kaki { margin-top: 8px; font-size: 8.5px; }
+
+            table.tabel td { padding: 2px 6px !important; font-size: 11px !important; }
+            table.tabel th { padding: 2px 6px !important; font-size: 12px !important; }
+            table.tabel td .arab { font-size: 13px !important; }
+            .identitas { margin-top: 6px; }
+            .identitas td { padding: 1px 5px; font-size: 11.5px; }
+            .identitas .lb { font-size: 13px; }
+            .identitas .lb-id { font-size: 8px; }
+            .nama-arab { font-size: 16px; }
+            .catatan-box p { font-size: 10.5px !important; margin-top: 4px !important; }
+
+            .ttd { margin-top: 10px; }
+            .ttd .peran { font-size: 12.5px; }
+            .ttd .peran-id { font-size: 8px; }
+            .ttd .ruang { height: 26px; }
+            .ttd .nama { font-size: 11px; }
+            table.tabel td .arab { font-size: 12px !important; line-height: 1.15; }
+            @page { size: A4; margin: 12mm; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bar">
+            <button type="button" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <a href="https://siakad.smaitarafah.sch.id/diniyah/rapor?periode=3">&larr; Kembali</a>
+    </div>
+
+<div class="hal">
+
+    
+    <div class="judul">كشف الدرجات</div>
+    <div class="judul-id">Rapor hasil belajar kajian diniyah · Semester 1 · 2026/2027</div>
+
+    
+    <table class="identitas">
+        <tr>
+            <td class="lb">اسم الطالب<span class="lb-id">Nama santri</span></td>
+            <td class="isi">Ahmad Nabil Arif Syaifuddin</td>
+            <td class="lb">الفصل<span class="lb-id">Kelas</span></td>
+            <td class="isi">X <span class="arab">(العاشر)</span></td>
+        </tr>
+        <tr>
+            <td class="lb">الاسم بالعربية<span class="lb-id">Nama dalam tulisan Arab</span></td>
+            <td class="isi"><span class="nama-arab">.................................</span></td>
+            <td class="lb">رقم القيد<span class="lb-id">NISN</span></td>
+            <td class="isi">116626734</td>
+        </tr>
+        <tr>
+            <td class="lb">الفصل الدراسي<span class="lb-id">Semester</span></td>
+            <td class="isi"><span class="arab">الأوّل</span> (s1)</td>
+            <td class="lb">السنة الدراسية<span class="lb-id">Tahun ajaran</span></td>
+            <td class="isi">1467 هـ / 2026/2027 م</td>
+        </tr>
+    </table>
+
+    
+    <div class="blok">
+        <h2>المادة الدراسية<span>Nilai mata pelajaran kajian diniyah</span></h2>
+
+        <table class="tabel">
+            <thead>
+                <tr>
+                    <th style="width: 34px;">م<span>No</span></th>
+                    <th>المادة الدراسية<span>Mata pelajaran</span></th>
+                    <th style="width: 70px;">الدرجة<span>Nilai</span></th>
+                    <th style="width: 120px;">التقدير<span>Predikat</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                                    <tr>
+                        <td class="tengah angka">1</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">بداية الهداية</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">AKHLAQ TASAWUF</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">2</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">سَفِينَةُ النَّجَاةِ</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">FIQIH</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">3</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">منظومة البيقونية</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">MUSTHOLAH HADIST</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">4</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">المتن الأجرومية</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">NAHWU</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">5</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">المتن الأجرومية</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">NAHWU</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">6</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">الأمثلة التصريفية</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">SHOROF</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">7</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">تفسير القرآن</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">TAFSIR AL QUR&#039;AN</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">8</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">خلاصة نوراليقين</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">TARIKH</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">9</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">عقيدة العوام</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">TAUHID</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                    <tr>
+                        <td class="tengah angka">10</td>
+                        <td>
+                            <span class="arab" style="font-size: 15px; font-weight: 700;">وصايا للابناء</span>
+                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">WASHOYA LIL ABNA&#039;</span>
+                        </td>
+                        <td class="tengah angka">—</td>
+                        <td class="tengah predikat">
+                            —
+                                                    </td>
+                    </tr>
+                                <tr class="baris-jumlah">
+                    <td colspan="2" class="arab" style="font-size: 15px; text-align: right;">المجموع / المعدّل</td>
+                    <td class="tengah angka">—</td>
+                    <td class="predikat">
+                        —
+                                            </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="font-size: 11px; font-weight: 700; color: #475569; margin-top: 6px;">
+            Terisi 0 dari 10 mata pelajaran.
+                            Seluruh nilai masih kosong — musyrif/musyrifah belum mengisi.
+                    </p>
+    </div>
+
+    
+    <div class="blok">
+        <h2>سجلّ الحضور والغياب<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
+
+        <div class="dua-kolom">
+            <div>
+                <table class="tabel">
+                    <tbody>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">الحضور <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
+                            <td class="tengah angka" style="width: 70px;">1</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">المرض <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
+                            <td class="tengah angka">0</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">الإذن <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
+                            <td class="tengah angka">0</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">الغياب بلا عذر <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
+                            <td class="tengah angka">0</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">غير مُسجَّل <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Tidak tercatat)</span></td>
+                            <td class="tengah angka">182</td>
+                        </tr>
+                        <tr class="baris-jumlah">
+                            <td class="arab" style="font-size: 15px;">مجموع الحصص <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
+                            <td class="tengah angka">183</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <div class="catatan-box">
+                    <p class="judul-kecil">ملاحظة المربّي</p>
+                    <p class="judul-kecil-id">Catatan pembina / wali kelas diniyah</p>
+                    <p style="font-size: 12px; font-weight: 700; color: #334155; margin-top: 6px;">
+                        Pembina kamar Amr: Imam utomo
+                    </p>
+                    <p style="font-size: 12px; font-weight: 600; color: #475569; margin-top: 6px;">
+                        Kehadiran kajian baik dan tertib.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="ttd tunggal">
+        <div>
+            <p class="peran">رئيس الكُلِّيَّة الدِّينِيَّة</p>
+            <p class="peran-id">Kepala Kulliyyat Diiniyyah</p>
+            <div class="ruang"></div>
+            <p class="nama">M. ATHOUN NI&#039;AM</p>
+                            <p style="font-size: 9.5px; font-weight: 600; color: #94a3b8;">NIPA: YMA. 0912 039</p>
+                    </div>
+    </div>
+
+    <p class="kaki">
+        Dihasilkan otomatis dari SIAKAD SIAKAD SMA IT Arafah · 30 November 2026 · nilai akhir per mata pelajaran, rekap kehadiran dari absensi pertemuan.
+    </p>
+</div>
+</body>
+</html>
