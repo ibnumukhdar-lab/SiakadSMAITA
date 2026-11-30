@@ -398,6 +398,7 @@ class DiniyahTest extends TestCase
             ->assertDontSee('Wali santri')
             ->assertDontSee('Catatan guru')
             ->assertDontSee('Catatan pembina')
+            ->assertDontSee('Terisi')
             ->assertSee('Kepala Kulliyyat Diiniyyah');
 
         // Nilai & predikat + rekap hadir dihitung dari absensi.

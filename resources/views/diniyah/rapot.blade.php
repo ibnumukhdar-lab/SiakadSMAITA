@@ -15,7 +15,6 @@
     $s = $siswa;
     $namaSekolah = $pengaturan->nama_sekolah ?? 'SMA IT Arafah';
     $daftarNilai = $nilai['baris'];
-    $sudahDinilai = $nilai['terisi'] > 0;
 @endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -199,16 +198,9 @@
                 </tr>
             </tbody>
         </table>
-
-        <p style="font-size: 11px; font-weight: 700; color: #475569; margin-top: 6px;">
-            Terisi {{ DiniyahArab::angka($nilai['terisi']) }} dari {{ DiniyahArab::angka($nilai['jumlah_mapel']) }} mata pelajaran.
-            @if(! $sudahDinilai)
-                Seluruh nilai masih kosong — musyrif/musyrifah belum mengisi.
-            @endif
-        </p>
     </div>
 
-    {{-- B. KEHADIRAN + CATATAN --}}
+    {{-- B. KEHADIRAN --}}
     <div class="blok">
         <h2>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
 
