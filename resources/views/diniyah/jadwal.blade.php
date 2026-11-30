@@ -64,7 +64,7 @@
             <div class="dk-kartu">
                 <h2>
                     Isi jadwal sekaligus
-                    <span class="dk-ket">Isi hari &amp; jam untuk banyak mapel lalu simpan sekali. Baris yang dikosongkan dianggap belum dijadwalkan.</span>
+                    <span class="dk-ket">Isi hari &amp; jam untuk banyak mapel lalu simpan sekali. Pilihan jam: 04.30 (ba'da Subuh) dan 19.30 (ba'da Isya). Baris yang dikosongkan dianggap belum dijadwalkan.</span>
                 </h2>
 
                 <form method="POST" action="{{ route('diniyah.jadwal.borongan') }}">
@@ -89,9 +89,23 @@
                                     @endforeach
                                 </select>
                             </label>
-                            <label class="dk-lbl" style="width:110px">
-                                <span>Jam ke</span>
-                                <input type="number" name="jam_ke[{{ $r->mapel->id }}]" min="1" max="20" placeholder="—" class="dk-kendali dk-kecil">
+                            <label class="dk-lbl" style="width:96px">
+                                <span>Kelas</span>
+                                <select name="kelas[{{ $r->mapel->id }}]" class="dk-kendali dk-kecil">
+                                    <option value="">semua</option>
+                                    @foreach($r->mapel->daftarKelas() as $k)
+                                        <option value="{{ $k }}">{{ $k }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="dk-lbl" style="width:96px">
+                                <span>Jam</span>
+                                <select name="jam_ke[{{ $r->mapel->id }}]" class="dk-kendali dk-kecil">
+                                    <option value="">—</option>
+                                    @foreach(\App\Models\DiniyahJadwal::WAKTU as $kode => $waktu)
+                                        <option value="{{ $kode }}">{{ $waktu }}</option>
+                                    @endforeach
+                                </select>
                             </label>
                             <input type="hidden" name="mapel_id[{{ $r->mapel->id }}]" value="{{ $r->mapel->id }}">
                         </div>
@@ -124,6 +138,15 @@
                         </select>
                     </label>
                     <label class="dk-lbl">
+                        <span>Kelas (opsional)</span>
+                        <select name="kelas" class="dk-kendali">
+                            <option value="">semua kelas mapel</option>
+                            @foreach($kelasSemua as $k)
+                                <option value="{{ $k }}">{{ $k }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="dk-lbl">
                         <span>Hari</span>
                         <select name="hari" required class="dk-kendali">
                             @foreach($hariList as $kode => $nama)
@@ -132,8 +155,12 @@
                         </select>
                     </label>
                     <label class="dk-lbl">
-                        <span>Jam ke</span>
-                        <input type="number" name="jam_ke" min="1" max="20" value="1" required class="dk-kendali">
+                        <span>Jam</span>
+                        <select name="jam_ke" required class="dk-kendali">
+                            @foreach(\App\Models\DiniyahJadwal::WAKTU as $kode => $waktu)
+                                <option value="{{ $kode }}">{{ $waktu }}</option>
+                            @endforeach
+                        </select>
                     </label>
                     <div class="dk-lebar">
                         <button class="dk-tombol utama">Tambah slot</button>

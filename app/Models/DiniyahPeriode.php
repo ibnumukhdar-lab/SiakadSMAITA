@@ -175,7 +175,7 @@ class DiniyahPeriode extends Model
      * slot jadwal mingguan × tanggal efektif (hari libur sudah dikeluarkan).
      * Mapel tanpa jadwal = 0 — jangan menebak; isi jadwalnya dulu.
      */
-    public function targetPertemuan(DiniyahMapel $mapel, ?array $tanggalEfektif = null): int
+    public function targetPertemuan(DiniyahMapel $mapel, ?array $tanggalEfektif = null, string $kelas = ''): int
     {
         $efektif = $tanggalEfektif ?? $this->tanggalEfektif();
 
@@ -183,7 +183,9 @@ class DiniyahPeriode extends Model
             return 0;
         }
 
-        $slot = DiniyahJadwal::where('mapel_id', $mapel->id)->get();
+        $slot = DiniyahJadwal::where('mapel_id', $mapel->id)
+            ->when($kelas !== '', fn ($q) => $q->where(fn ($w) => $w->where('kelas', '')->orWhere('kelas', $kelas)))
+            ->get();
 
         if ($slot->isEmpty()) {
             return 0;

@@ -127,12 +127,12 @@
                 @else
                     {{-- HP --}}
                     <div class="dk-saja-hp">
-                        @foreach($kurang as $p)
+                        @foreach($kurang->take(60) as $p)
                             <div class="dk-baris-santri">
                                 <p class="dk-nama">{{ $p->mapel->nama }}</p>
                                 <p class="dk-meta" style="margin-top:4px">
                                     {{ $p->tanggal->format('d/m/Y') }}
-                                    @if($p->jam_ke) · jam ke-{{ $p->jam_ke }} @endif
+                                    @if($p->jam_ke) · {{ \App\Models\DiniyahJadwal::labelJam($p->jam_ke) }} @endif
                                     · tercatat {{ $p->tercatat }} dari {{ $p->harus }}
                                 </p>
                                 <p class="dk-bantu" style="margin-top:4px">{{ $p->materi ?: 'belum ada materi' }}</p>
@@ -170,14 +170,14 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($kurang as $p)
+                                    @foreach($kurang->take(60) as $p)
                                         <tr>
                                             <td>{{ $p->tanggal->format('d/m/Y') }}</td>
                                             <td class="nama">
                                                 {{ $p->mapel->nama }}
                                                 <span style="display:block; font-size:11.5px; font-weight:600; color:#64748b">{{ $p->materi ?: 'belum ada materi' }}</span>
                                             </td>
-                                            <td class="dk-tengah">{{ $p->jam_ke ?: '—' }}</td>
+                                            <td class="dk-tengah">{{ \App\Models\DiniyahJadwal::labelJam($p->jam_ke) }}</td>
                                             <td class="dk-tengah">{{ $p->tercatat }} / {{ $p->harus }}</td>
                                             <td class="dk-tengah">
                                                 <span class="dk-cip-status st-kosong">{{ max(0, $p->harus - $p->tercatat) }} sel</span>
@@ -201,6 +201,9 @@
                             </table>
                         </div>
                     </div>
+                    @if($kurang->count() > 60)
+                        <p class="dk-bantu">Menampilkan 60 pertemuan terbaru dari {{ $kurang->count() }} yang belum lengkap. Saring per mata pelajaran untuk melihat sisanya.</p>
+                    @endif
                 @endif
             </div>
 

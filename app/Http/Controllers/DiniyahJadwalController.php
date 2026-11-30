@@ -54,6 +54,7 @@ class DiniyahJadwalController extends Controller
             'periode'    => $periode,
             'ringkas'    => $ringkas,
             'hariList'   => DiniyahJadwal::HARI,
+            'kelasSemua' => array_values(array_unique(array_merge(...array_map(fn ($m) => $m->daftarKelas(), $mapel->all() ?: [])))),
             'totalSlot'  => array_sum($ringkas->map(fn ($r) => $r->slot->count())->all()),
             'totalTidakBerjadwal' => $ringkas->where(fn ($r) => $r->slot->isEmpty())->count(),
         ]);
@@ -65,12 +66,14 @@ class DiniyahJadwalController extends Controller
             'mapel_id' => 'required|integer|exists:diniyah_mapels,id',
             'hari'     => 'required|integer|between:1,7',
             'jam_ke'   => 'required|integer|between:1,20',
+            'kelas'    => 'nullable|string|max:20',
         ], [], ['hari' => 'hari', 'jam_ke' => 'jam ke']);
 
         $mapel = DiniyahMapel::findOrFail($request->input('mapel_id'));
 
         $jadwal = DiniyahJadwal::firstOrCreate([
             'mapel_id' => $mapel->id,
+            'kelas'    => $this->rapikanKelas($mapel, $request->input('kelas')),
             'hari'     => (int) $request->input('hari'),
             'jam_ke'   => (int) $request->input('jam_ke'),
         ]);
@@ -110,6 +113,8 @@ class DiniyahJadwalController extends Controller
             'hari.*'     => 'nullable|integer|between:1,7',
             'jam_ke'     => 'nullable|array',
             'jam_ke.*'   => 'nullable|integer|between:1,20',
+            'kelas'      => 'nullable|array',
+            'kelas.*'    => 'nullable|string|max:20',
         ]);
 
         $mapelDiisi = [];
@@ -125,8 +130,15 @@ class DiniyahJadwalController extends Controller
                     continue;
                 }
 
+                $mapel = DiniyahMapel::find((int) $mapelId);
+
+                if (! $mapel) {
+                    continue;
+                }
+
                 $jadwal = DiniyahJadwal::firstOrCreate([
-                    'mapel_id' => (int) $mapelId,
+                    'mapel_id' => $mapel->id,
+                    'kelas'    => $this->rapikanKelas($mapel, $data['kelas'][$i] ?? ''),
                     'hari'     => (int) $hari,
                     'jam_ke'   => (int) $jam,
                 ]);
@@ -221,6 +233,7 @@ class DiniyahJadwalController extends Controller
                         // Cari dengan whereDate: kolom `tanggal` bertipe DATE, dan
                         // perbandingan teks biasa bisa meleset (MySQL vs SQLite).
                         $pertemuan = DiniyahPertemuan::where('mapel_id', $m->id)
+                            ->where('kelas', (string) $s->kelas)
                             ->whereDate('tanggal', $tanggal)
                             ->where('jam_ke', $s->jam_ke)
                             ->first();
@@ -234,6 +247,7 @@ class DiniyahJadwalController extends Controller
                         DiniyahPertemuan::create([
                             'periode_id'    => $periode->id,
                             'mapel_id'      => $m->id,
+                            'kelas'         => (string) $s->kelas,
                             'jadwal_id'     => $s->id,
                             'tanggal'       => $tanggal,
                             'jam_ke'        => $s->jam_ke,
@@ -262,5 +276,13 @@ class DiniyahJadwalController extends Controller
         if ($jumlah > 0) {
             DiniyahMapel::where('id', $mapelId)->update(['jp_pekan' => min($jumlah, 20)]);
         }
+    }
+
+    /** Kelas slot harus termasuk kelas mapel; selain itu dianggap "semua kelas". */
+    private function rapikanKelas(DiniyahMapel $mapel, $kelas): string
+    {
+        $kelas = trim((string) $kelas);
+
+        return in_array($kelas, $mapel->daftarKelas(), true) ? $kelas : '';
     }
 }

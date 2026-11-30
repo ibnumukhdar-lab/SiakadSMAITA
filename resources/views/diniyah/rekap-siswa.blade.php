@@ -95,7 +95,7 @@
                     <div class="dk-saja-hp">
                         @foreach($baris as $i => $b)
                             <div class="dk-baris-santri">
-                                <p class="dk-nama">{{ $b->pertemuan->tanggal->format('d/m/Y') }}@if($b->pertemuan->jam_ke) · jam ke-{{ $b->pertemuan->jam_ke }} @endif</p>
+                                <p class="dk-nama">{{ $b->pertemuan->tanggal->format('d/m/Y') }}@if($b->pertemuan->jam_ke) · {{ $b->pertemuan->jamLabel() }} @endif</p>
                                 <p class="dk-meta" style="margin-top:4px">
                                     <span class="dk-pil">{{ $b->pertemuan->mapel->nama }}</span>
                                     @if($b->status === '')
@@ -147,7 +147,7 @@
                                                 {{ $b->pertemuan->mapel->nama }}
                                                 <span style="display:block; font-size:11.5px; font-weight:600; color:#64748b">{{ $b->pertemuan->materi ?: 'belum ada materi' }}</span>
                                             </td>
-                                            <td class="dk-tengah">{{ $b->pertemuan->jam_ke ?: '—' }}</td>
+                                            <td class="dk-tengah">{{ \App\Models\DiniyahJadwal::labelJam($b->pertemuan->jam_ke) }}</td>
                                             <td>
                                                 <select name="status[{{ $b->pertemuan->id }}]" class="dk-kendali dk-kecil">
                                                     <option value="" @selected($b->status === '')>— belum diisi —</option>

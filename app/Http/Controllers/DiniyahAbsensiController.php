@@ -45,7 +45,7 @@ class DiniyahAbsensiController extends Controller
         $pertemuanId = (int) $request->input('pertemuan', 0) ?: (int) ($pertemuanList->first()->id ?? 0);
         $pertemuan = $pertemuanList->firstWhere('id', $pertemuanId);
 
-        $santriIds = $terpilih ? $terpilih->santriUntukPengguna($pengguna) : [];
+        $santriIds = $terpilih ? $terpilih->santriUntukPengguna($pengguna, (string) ($pertemuan?->kelas ?? '')) : [];
         $daftar = collect();
 
         if ($pertemuan && $santriIds !== []) {
@@ -126,7 +126,7 @@ class DiniyahAbsensiController extends Controller
         ]);
 
         $pertemuan = DiniyahPertemuan::with('mapel')->findOrFail($request->input('pertemuan_id'));
-        $boleh = $pertemuan->mapel->santriUntukPengguna($pengguna);
+        $boleh = $pertemuan->mapel->santriUntukPengguna($pengguna, (string) $pertemuan->kelas);
 
         if (! $pengguna->bolehSemuaDiniyah() && $boleh === []) {
             abort(403, 'Anda tidak berhak mengisi absensi mapel ini.');
@@ -138,7 +138,8 @@ class DiniyahAbsensiController extends Controller
             foreach ($request->input('status', []) as $siswaId => $status) {
                 $siswaId = (int) $siswaId;
 
-                if (! $pengguna->bolehSemuaDiniyah() && ! in_array($siswaId, $boleh, true)) {
+                // $boleh sudah memuat batas wewenang (kamar binaan) DAN kelas pertemuan.
+                if (! in_array($siswaId, $boleh, true)) {
                     continue;
                 }
 
@@ -198,11 +199,12 @@ class DiniyahAbsensiController extends Controller
         $targetSemester = 0;
 
         foreach ($dipakai as $m) {
-            $targetSemester += $periode ? $periode->targetPertemuan($m, $efektif) : 0;
+            $targetSemester += $periode ? $periode->targetPertemuan($m, $efektif, (string) $santri->kelas) : 0;
         }
 
         $pertemuan = $dipakai->isEmpty() ? collect() : DiniyahPertemuan::with('mapel')
             ->whereIn('mapel_id', $dipakai->pluck('id')->all())
+            ->where(fn ($q) => $q->where('kelas', '')->orWhere('kelas', (string) $santri->kelas))
             ->when($periode, fn ($q) => $q->where('periode_id', $periode->id))
             ->orderByDesc('tanggal')
             ->orderByDesc('jam_ke')
@@ -233,7 +235,7 @@ class DiniyahAbsensiController extends Controller
         }
 
         $tercatat = array_sum($hitung);
-        $harus = count($pertemuan);
+        $harus = $pertemuan->filter(fn ($p) => $p->tanggal->lte(now()->startOfDay()))->count();
 
         return view('diniyah.rekap-siswa', [
             'santri'      => $santri,
@@ -282,7 +284,7 @@ class DiniyahAbsensiController extends Controller
 
                 // Santri hanya boleh disentuh pada mapel yang memang memuat dirinya
                 // dan masih dalam wewenang pengguna (musyrif = kamar binaannya).
-                if (! in_array($santri->id, $pertemuan->mapel->santriUntukPengguna($pengguna), true)) {
+                if (! in_array($santri->id, $pertemuan->mapel->santriUntukPengguna($pengguna, (string) $pertemuan->kelas), true)) {
                     $ditolak++;
 
                     continue;
@@ -343,7 +345,7 @@ class DiniyahAbsensiController extends Controller
         ]);
 
         $pertemuan = DiniyahPertemuan::with('mapel')->findOrFail($request->input('pertemuan_id'));
-        $boleh = $pertemuan->mapel->santriUntukPengguna($pengguna);
+        $boleh = $pertemuan->mapel->santriUntukPengguna($pengguna, (string) $pertemuan->kelas);
 
         if (! $pengguna->bolehSemuaDiniyah() && $boleh === []) {
             abort(403, 'Anda tidak berhak mengisi absensi mapel ini.');
@@ -442,12 +444,27 @@ class DiniyahAbsensiController extends Controller
             $santriPerMapel[$m->id] = $m->santriUntukPengguna($pengguna);
         }
 
-        // Target pertemuan per mapel = jadwal mingguan × kalender (tanpa libur).
+        // Target pertemuan per mapel × kelas = jadwal mingguan × kalender.
         $efektif = $periode?->tanggalEfektif() ?? [];
-        $targetMapel = [];
+
+        $idSemua = [];
+        foreach ($santriPerMapel as $daftarId) {
+            foreach ($daftarId as $idSiswa) {
+                $idSemua[$idSiswa] = true;
+            }
+        }
+
+        $petaKelas = $idSemua === [] ? [] : Siswa::whereIn('id', array_keys($idSemua))->pluck('kelas', 'id')->all();
+        $kelasAda = array_values(array_unique(array_filter($petaKelas)));
+
+        $targetMK = [];
 
         foreach ($semuaMapel as $m) {
-            $targetMapel[$m->id] = $periode ? $periode->targetPertemuan($m, $efektif) : 0;
+            $targetMK[$m->id][''] = $periode ? $periode->targetPertemuan($m, $efektif) : 0;
+
+            foreach ($kelasAda as $k) {
+                $targetMK[$m->id][$k] = $periode ? $periode->targetPertemuan($m, $efektif, (string) $k) : 0;
+            }
         }
 
         // Pengelola melihat semua mapel; musyrif hanya mapel yang ada santri binaannya.
@@ -484,7 +501,7 @@ class DiniyahAbsensiController extends Controller
             }
         }
 
-        $daftarPertemuan = $pertemuan->map(function ($p) use ($perPertemuan, $santriPerMapel) {
+        $daftarPertemuan = $pertemuan->map(function ($p) use ($perPertemuan, $santriPerMapel, $petaKelas) {
             $hitung = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alpa' => 0];
             $h = $perPertemuan[$p->id] ?? [];
 
@@ -502,7 +519,8 @@ class DiniyahAbsensiController extends Controller
                 'mapel'    => $p->mapel,
                 'hitung'   => $hitung,
                 'tercatat' => array_sum($hitung),
-                'harus'    => count($santriPerMapel[$p->mapel_id] ?? []),
+                'harus'    => $this->jumlahSantriKelas($santriPerMapel[$p->mapel_id] ?? [], (string) $p->kelas, $petaKelas),
+                'kelas'    => (string) $p->kelas,
                 'lewat'    => $p->tanggal->lte(now()->startOfDay()),
             ];
         });
@@ -511,6 +529,7 @@ class DiniyahAbsensiController extends Controller
         // pertemuan mendatang memang belum bisa diisi.
         $kurang = $daftarPertemuan
             ->filter(fn ($p) => $p->lewat && $p->harus > 0 && $p->tercatat < $p->harus)
+            ->reverse()
             ->values();
 
         // Himpunan santri pada mapel yang sedang dilihat.
@@ -561,19 +580,30 @@ class DiniyahAbsensiController extends Controller
             }
         }
 
-        $pertemuanPerMapel = $pertemuan->filter(fn ($p) => $p->tanggal->lte(now()->startOfDay()))
-            ->groupBy('mapel_id')
-            ->map->count();
+        // Pertemuan yang sudah lewat, dikelompokkan per mapel & kelas.
+        $perMK = [];
 
-        $santriRingkas = $santri->map(function ($s) use ($dipakai, $santriPerMapel, $pertemuanPerMapel, $perSantri, $targetMapel) {
+        foreach ($pertemuan as $p) {
+            if ($p->tanggal->gt(now()->startOfDay())) {
+                continue;
+            }
+
+            $kunci = (string) $p->kelas === '' ? '*' : (string) $p->kelas;
+            $perMK[$p->mapel_id][$kunci] = ($perMK[$p->mapel_id][$kunci] ?? 0) + 1;
+        }
+
+        $santriRingkas = $santri->map(function ($s) use ($dipakai, $santriPerMapel, $perMK, $perSantri, $targetMK) {
             $harus = 0;
             $target = 0;
+            $kelasSantri = (string) $s->kelas;
 
             foreach ($dipakai as $m) {
-                if (in_array($s->id, $santriPerMapel[$m->id], true)) {
-                    $harus += (int) ($pertemuanPerMapel[$m->id] ?? 0);
-                    $target += (int) ($targetMapel[$m->id] ?? 0);
+                if (! in_array($s->id, $santriPerMapel[$m->id], true)) {
+                    continue;
                 }
+
+                $harus += (int) ($perMK[$m->id]['*'] ?? 0) + (int) ($perMK[$m->id][$kelasSantri] ?? 0);
+                $target += (int) ($targetMK[$m->id][$kelasSantri] ?? 0);
             }
 
             $h = $perSantri[$s->id] ?? [];
@@ -602,7 +632,7 @@ class DiniyahAbsensiController extends Controller
         $targetTotal = 0;
 
         foreach ($dipakai as $m) {
-            $targetTotal += (int) ($targetMapel[$m->id] ?? 0);
+            $targetTotal += (int) ($targetMK[$m->id][''] ?? 0);
         }
 
         $tersusun = $daftarPertemuan->count();
@@ -651,6 +681,24 @@ class DiniyahAbsensiController extends Controller
         });
 
         return $daftar;
+    }
+
+    /** Jumlah santri pada satu kelas dari daftar id (kelas kosong = semua). */
+    private function jumlahSantriKelas(array $ids, string $kelas, array $petaKelas): int
+    {
+        if ($kelas === '') {
+            return count($ids);
+        }
+
+        $jumlah = 0;
+
+        foreach ($ids as $id) {
+            if ((string) ($petaKelas[$id] ?? '') === $kelas) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
     }
 
     /** Tolak akses bila santri di luar wewenang pengguna (musyrif = kamar binaan). */

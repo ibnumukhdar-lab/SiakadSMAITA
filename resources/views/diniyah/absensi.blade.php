@@ -25,7 +25,7 @@
                         <select name="pertemuan" onchange="this.form.submit()" class="dk-kendali">
                             @forelse($pertemuanList as $pt)
                                 <option value="{{ $pt->id }}" @selected($pertemuan && $pertemuan->id === $pt->id)>
-                                    {{ $pt->tanggal->format('d/m/Y') }}@if($pt->jam_ke) · jam ke-{{ $pt->jam_ke }}@endif @if($pt->materi) · {{ \Illuminate\Support\Str::limit($pt->materi, 28) }} @endif
+                                    {{ $pt->tanggal->format('d/m/Y') }}@if($pt->jam_ke) · {{ $pt->jamLabel() }}@endif @if($pt->kelas) · Kelas {{ $pt->kelas }}@endif @if($pt->materi) · {{ \Illuminate\Support\Str::limit($pt->materi, 28) }} @endif
                                 </option>
                             @empty
                                 <option value="">— belum ada pertemuan —</option>
@@ -82,7 +82,7 @@
                     <input type="hidden" name="pertemuan_id" value="{{ $pertemuan->id }}">
 
                     <h2>
-                        {{ $terpilih->nama }} — {{ $pertemuan->tanggal->format('d/m/Y') }}@if($pertemuan->jam_ke) (jam ke-{{ $pertemuan->jam_ke }})@endif
+                        {{ $terpilih->nama }} — {{ $pertemuan->tanggal->format('d/m/Y') }}@if($pertemuan->jam_ke) ({{ $pertemuan->jamLabel() }})@endif @if($pertemuan->kelas) · Kelas {{ $pertemuan->kelas }}@endif
                         <span class="dk-ket">{{ $pertemuan->materi ?: 'belum ada materi' }} · catatan tersimpan: {{ $sudahTercatat }} · daftar santri sekarang: {{ count($daftar) }}</span>
                     </h2>
 

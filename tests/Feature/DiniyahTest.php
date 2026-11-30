@@ -823,4 +823,55 @@ class DiniyahTest extends TestCase
         $this->actingAs($kepala)->post(route('diniyah.jadwal.borongan'), $kirim)->assertSessionHas('success');
         $this->assertSame(1, DiniyahJadwal::count());
     }
+
+    public function test_jadwal_per_kelas_memisahkan_daftar_hadir(): void
+    {
+        $this->peran(['Kepala Diniyah' => ['buka-menu-diniyah', 'kelola-mapel-diniyah', 'absensi-diniyah']]);
+        $kepala = $this->kepalaDiniyah();
+        [$periode, $mulai] = $this->periodeDuaPekan();
+
+        $santriXI = $this->siswa('Santri Kelas Sebelas', 'XI');
+        $santriXII = $this->siswa('Santri Kelas Duabelas', 'XII');
+
+        $mapel = DiniyahMapel::create(['nama' => 'Hadist', 'status' => 'aktif']);
+        DB::table('diniyah_mapel_kelas')->insert([
+            ['mapel_id' => $mapel->id, 'kelas' => 'XI'],
+            ['mapel_id' => $mapel->id, 'kelas' => 'XII'],
+        ]);
+
+        // Satu mapel, dua tingkat, hari & jam berbeda.
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.simpan'), [
+            'mapel_id' => $mapel->id, 'kelas' => 'XI', 'hari' => 1, 'jam_ke' => 1,
+        ])->assertRedirect();
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.simpan'), [
+            'mapel_id' => $mapel->id, 'kelas' => 'XII', 'hari' => 3, 'jam_ke' => 2,
+        ])->assertRedirect();
+
+        // Target terpisah per tingkat (Senin pekan-2 libur).
+        $this->assertSame(1, $periode->targetPertemuan($mapel, null, 'XI'));
+        $this->assertSame(2, $periode->targetPertemuan($mapel, null, 'XII'));
+
+        $this->actingAs($kepala)->post(route('diniyah.jadwal.susun'), ['periode' => $periode->id])->assertRedirect();
+
+        $this->assertSame(3, DiniyahPertemuan::where('periode_id', $periode->id)->count());
+
+        // Daftar hadir pertemuan kelas XI hanya memuat santri XI.
+        $pertemuanXI = DiniyahPertemuan::where('periode_id', $periode->id)->where('kelas', 'XI')->first();
+        $this->assertNotNull($pertemuanXI);
+
+        $this->actingAs($kepala)
+            ->get(route('diniyah.absensi', ['mapel' => $mapel->id, 'pertemuan' => $pertemuanXI->id]))
+            ->assertOk()
+            ->assertSee('Santri Kelas Sebelas')
+            ->assertDontSee('Santri Kelas Duabelas');
+
+        // Mengisi absensi kelas XI tidak boleh menyentuh santri XII.
+        $this->actingAs($kepala)->post(route('diniyah.absensi.simpan'), [
+            'pertemuan_id' => $pertemuanXI->id,
+            'status' => [$santriXII->id => 'alpa'],
+        ])->assertRedirect();
+
+        $this->assertDatabaseMissing('diniyah_absensi', ['siswa_id' => $santriXII->id]);
+    }
 }

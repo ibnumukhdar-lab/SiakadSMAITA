@@ -32,6 +32,12 @@ class DiniyahPertemuan extends Model
         return $this->belongsTo(DiniyahJadwal::class, 'jadwal_id');
     }
 
+    /** Waktu sesi berdasarkan "jam ke" (1 → 04.30, 2 → 19.30). */
+    public function jamLabel(): string
+    {
+        return DiniyahJadwal::labelJam($this->jam_ke);
+    }
+
     /**
      * Jumlah pertemuan yang SEHARUSNYA diikuti seorang santri pada satu periode:
      * semua pertemuan dari mapel yang mencakup kelasnya. Dipakai rapor untuk
@@ -53,6 +59,7 @@ class DiniyahPertemuan extends Model
 
         return static::query()
             ->whereIn('mapel_id', $mapelIds)
+            ->where(fn ($q) => $q->where('kelas', '')->orWhere('kelas', $kelas))
             ->when($periodeId, fn ($q) => $q->where('periode_id', $periodeId))
             ->count();
     }

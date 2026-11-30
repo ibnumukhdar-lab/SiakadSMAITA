@@ -27,6 +27,23 @@ class DiniyahJadwal extends Model
         7 => 'Ahad',
     ];
 
+    /**
+     * Jam ke → waktu sebenarnya. Program kajian memakai DUA sesi:
+     * jam ke-1 = 04.30 (ba'da Subuh), jam ke-2 = 19.30 (ba'da Isya).
+     */
+    public const WAKTU = [
+        1 => '04.30',
+        2 => '19.30',
+    ];
+
+    /** Label waktu untuk sebuah "jam ke" (mis. 1 → "04.30"). */
+    public static function labelJam(?int $jamKe): string
+    {
+        $jamKe = (int) $jamKe;
+
+        return self::WAKTU[$jamKe] ?? ($jamKe > 0 ? 'jam ke-' . $jamKe : '—');
+    }
+
     public function mapel()
     {
         return $this->belongsTo(DiniyahMapel::class, 'mapel_id');
@@ -35,8 +52,12 @@ class DiniyahJadwal extends Model
     public function label(): string
     {
         $hari = self::HARI[(int) $this->hari] ?? '—';
-        $jam = $this->jam_ke ? 'jam ke-' . $this->jam_ke : 'jam belum diisi';
+        $label = $hari . ' · ' . self::labelJam($this->jam_ke);
 
-        return $hari . ' · ' . $jam;
+        if ((string) $this->kelas !== '') {
+            $label .= ' · Kelas ' . $this->kelas;
+        }
+
+        return $label;
     }
 }

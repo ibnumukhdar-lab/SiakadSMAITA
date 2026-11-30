@@ -75,10 +75,19 @@ class DiniyahMapel extends Model
             ->all();
     }
 
-    /** Santri yang boleh disentuh pengguna ini (musyrif/musyrifah = kamar binaannya). */
-    public function santriUntukPengguna(?User $pengguna): array
+    /** Santri yang boleh disentuh pengguna ini (musyrif/musyrifah = kamar binaannya).
+     *  $kelas diisi bila pertemuan hanya untuk satu tingkat (jadwal per kelas). */
+    public function santriUntukPengguna(?User $pengguna, string $kelas = ''): array
     {
         $semua = $this->santriIds();
+
+        if ($kelas !== '') {
+            $semua = Siswa::query()
+                ->whereIn('id', $semua === [] ? [0] : $semua)
+                ->where('kelas', $kelas)
+                ->pluck('id')
+                ->all();
+        }
 
         if (! $pengguna || $pengguna->bolehSemuaDiniyah()) {
             return $semua;
