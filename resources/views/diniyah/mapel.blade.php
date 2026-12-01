@@ -153,9 +153,9 @@
                                             <td class="dk-tengah">
                                                 <span style="display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid {{ $r->mapel->status === 'aktif' ? '#bbf7d0' : '#e2e8f0' }}; background:{{ $r->mapel->status === 'aktif' ? '#f0fdf4' : '#f8fafc' }}; color:{{ $r->mapel->status === 'aktif' ? '#166534' : '#475569' }}">{{ $r->mapel->status }}</span>
                                             </td>
-                                            <td class="dk-kanan">
-                                                <div class="dk-cari" style="justify-content:flex-end; gap:4px">
-                                                    <a href="{{ route('diniyah.mapel', ['ubah' => $r->mapel->id]) }}#form-mapel" class="dk-tombol polos" title="Ubah nama, kelas, guru, JP, urutan">✏️ ubah</a>
+                                            <td class="dk-kanan" style="padding-left:16px">
+                                                <div class="dk-cari" style="justify-content:flex-end; gap:8px">
+                                                    <a href="{{ route('diniyah.mapel', ['ubah' => $r->mapel->id]) }}#form-mapel" class="dk-tombol polos" title="Ubah nama, kelas, guru, JP, urutan">Ubah</a>
                                                     <form method="POST" action="{{ route('diniyah.mapel.status', $r->mapel->id) }}">
                                                         @csrf @method('PATCH')
                                                         <button class="dk-tombol polos">{{ $r->mapel->status === 'aktif' ? 'nonaktifkan' : 'aktifkan' }}</button>
