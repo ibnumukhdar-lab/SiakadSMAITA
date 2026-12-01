@@ -81,6 +81,11 @@
     .dk-nomor { text-align: center; white-space: nowrap; color: #64748b; }
     .dk-tengah { text-align: center; }
     .dk-kanan { text-align: right; }
+    /* Kolom angka & status jangan pecah baris; kolom aksi tetap satu baris. */
+    table.dk-tabel th.dk-tengah, table.dk-tabel td.dk-tengah,
+    table.dk-tabel th.dk-kanan, table.dk-tabel td.dk-kanan { white-space: nowrap; }
+    table.dk-tabel td .dk-cari { flex-wrap: nowrap; }
+    table.dk-tabel td .dk-tombol { white-space: nowrap; }
     .dk-arab { font-family: 'Amiri', serif; direction: rtl; color: #475569; }
 
     /* ---------- kartu per santri (khusus HP) ---------- */

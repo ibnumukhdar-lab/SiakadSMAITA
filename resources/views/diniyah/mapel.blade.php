@@ -117,9 +117,16 @@
                         <div class="dk-tabel-bungkus">
                             <table class="dk-tabel" style="min-width:900px">
                                 <colgroup>
-                                    <col><col style="width:110px"><col style="width:180px">
-                                    <col style="width:56px"><col style="width:72px"><col style="width:92px"><col style="width:96px">
-                                    <col style="width:92px"><col style="width:180px">
+                                    {{-- Lebar tiap kolom DIPISAH per header (ada 9 kolom sejak kolom "Untuk" ditambahkan). --}}
+                                    <col>
+                                    <col style="width:84px">{{-- Kelas --}}
+                                    <col style="width:92px">{{-- Untuk --}}
+                                    <col style="width:162px">{{-- Guru pengampu --}}
+                                    <col style="width:46px">{{-- JP --}}
+                                    <col style="width:58px">{{-- Santri --}}
+                                    <col style="width:66px">{{-- Terisi --}}
+                                    <col style="width:78px">{{-- Status --}}
+                                    <col style="width:142px">{{-- Ubah --}}
                                 </colgroup>
                                 <thead>
                                     <tr>
@@ -136,7 +143,7 @@
                                                 @if($r->mapel->nama_arab)<span class="dk-arab"> · {{ $r->mapel->nama_arab }}</span>@endif
                                             </td>
                                             <td>{{ implode(', ', $r->kelas) ?: '—' }}</td>
-                                            <td>{{ $r->mapel->untukLabel() }}</td>
+                                            <td title="{{ $r->mapel->untukLabel() }}">{{ ['semua' => 'Semua', 'putra' => 'Putra', 'putri' => 'Putri'][$r->mapel->untuk ?? 'semua'] ?? $r->mapel->untukLabel() }}</td>
                                             <td>{{ $r->mapel->guruTampil() }}</td>
                                             <td class="dk-tengah">{{ $r->mapel->jp_pekan ?? '—' }}</td>
                                             <td class="dk-tengah">{{ $r->santri }}</td>
