@@ -11,6 +11,8 @@ class Pengaturan extends Model
         'nama_sekolah', 
         'motto', 
         'logo_path', 
-        'sampul_path'
+        'sampul_path',
+        'kepala_diniyah_nama_arab',
+        'kepala_diniyah_gelar_arab',
     ];
 }

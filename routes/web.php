@@ -458,11 +458,16 @@ Route::middleware(['auth'])->group(function () {
             Route::post('diniyah/periode', [App\Http\Controllers\DiniyahPeriodeController::class, 'store'])->name('diniyah.periode.simpan');
             Route::patch('diniyah/periode/{id}/buka', [App\Http\Controllers\DiniyahPeriodeController::class, 'buka'])->where('id', '[0-9]+')->name('diniyah.periode.buka');
             Route::patch('diniyah/periode/{id}/tutup', [App\Http\Controllers\DiniyahPeriodeController::class, 'tutup'])->where('id', '[0-9]+')->name('diniyah.periode.tutup');
+            Route::patch('diniyah/periode/{id}/kehadiran', [App\Http\Controllers\DiniyahPeriodeController::class, 'kehadiran'])->where('id', '[0-9]+')->name('diniyah.periode.kehadiran');
 
             // Kalender semester + hari libur (dasar "pertemuan yang seharusnya ada").
             Route::patch('diniyah/periode/{id}/kalender', [App\Http\Controllers\DiniyahPeriodeController::class, 'kalender'])->where('id', '[0-9]+')->name('diniyah.periode.kalender');
             Route::post('diniyah/periode/{id}/libur', [App\Http\Controllers\DiniyahPeriodeController::class, 'liburTambah'])->where('id', '[0-9]+')->name('diniyah.periode.libur.tambah');
             Route::delete('diniyah/periode/{id}/libur/{liburId}', [App\Http\Controllers\DiniyahPeriodeController::class, 'liburHapus'])->where(['id' => '[0-9]+', 'liburId' => '[0-9]+'])->name('diniyah.periode.libur.hapus');
+
+            // Nama Arab Kepala Kulliyyat untuk blok tanda tangan rapor diniyah
+            Route::get('diniyah/tanda-tangan', [App\Http\Controllers\DiniyahTandaTanganController::class, 'index'])->name('diniyah.tanda-tangan');
+            Route::post('diniyah/tanda-tangan', [App\Http\Controllers\DiniyahTandaTanganController::class, 'simpan'])->name('diniyah.tanda-tangan.simpan');
         });
 
         // Nilai — musyrif/musyrifah mengisi, guru pengampu mengoreksi
@@ -492,6 +497,24 @@ Route::middleware(['auth'])->group(function () {
         Route::get('diniyah/rapor', [App\Http\Controllers\DiniyahRaporController::class, 'index'])->name('diniyah.rapor');
         Route::get('diniyah/rapor/cetak', [App\Http\Controllers\DiniyahRaporController::class, 'cetak'])
             ->middleware('permission:cetak-rapor-diniyah')->name('diniyah.rapor.cetak');
+
+        // Pembinaan khusus (pengganti sementara rekap kehadiran di rapor).
+        // Cakupan santri & hak mengisi diperiksa di dalam controller.
+        Route::get('diniyah/pembinaan', [App\Http\Controllers\DiniyahPembinaanController::class, 'index'])->name('diniyah.pembinaan');
+        Route::get('diniyah/pembinaan/siswa/{siswa}', [App\Http\Controllers\DiniyahPembinaanController::class, 'form'])
+            ->whereNumber('siswa')->name('diniyah.pembinaan.siswa');
+        Route::post('diniyah/pembinaan/siswa/{siswa}', [App\Http\Controllers\DiniyahPembinaanController::class, 'simpan'])
+            ->whereNumber('siswa')->name('diniyah.pembinaan.simpan');
+
+        // LEDGER nilai per angkatan + peringkat (9 Des 2026).
+        // Peringkat hanya ditampilkan untuk Kepala Diniyah/Kepsek/SA (controller).
+        Route::get('diniyah/ledger', [App\Http\Controllers\DiniyahLedgerController::class, 'index'])->name('diniyah.ledger');
+        Route::get('diniyah/ledger/ekspor', [App\Http\Controllers\DiniyahLedgerController::class, 'ekspor'])->name('diniyah.ledger.ekspor');
+        Route::get('diniyah/ledger/cetak', [App\Http\Controllers\DiniyahLedgerController::class, 'cetak'])->name('diniyah.ledger.cetak');
+        Route::post('diniyah/ledger/kunci', [App\Http\Controllers\DiniyahLedgerController::class, 'kunci'])
+            ->middleware('permission:kelola-periode-diniyah')->name('diniyah.ledger.kunci');
+        Route::delete('diniyah/ledger/{id}', [App\Http\Controllers\DiniyahLedgerController::class, 'buka'])
+            ->whereNumber('id')->middleware('permission:kelola-periode-diniyah')->name('diniyah.ledger.buka');
     });
 
     // Halaman 2: Dashboard Karakter (Rekap Poin)

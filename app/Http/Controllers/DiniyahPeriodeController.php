@@ -70,6 +70,20 @@ class DiniyahPeriodeController extends Controller
         return back()->with('success', 'Periode diniyah dibuat (masih tertutup — buka dulu bila penilaian sudah siap).');
     }
 
+    /** Saklar tampil/tidaknya rekap kehadiran pada rapor periode ini. */
+    public function kehadiran(Request $request, $id)
+    {
+        $periode = DiniyahPeriode::findOrFail($id);
+
+        $periode->update([
+            'tampilkan_kehadiran' => $request->boolean('tampilkan_kehadiran'),
+        ]);
+
+        return back()->with('success', $periode->fresh()->tampilkan_kehadiran
+            ? 'Rekap kehadiran AKAN tampil di rapor ' . $periode->label() . '.'
+            : 'Rekap kehadiran tidak ditampilkan di rapor ' . $periode->label() . '.');
+    }
+
     /** Atur kalender semester: tanggal mulai, tanggal selesai, hari libur. */
     public function kalender(Request $request, $id)
     {

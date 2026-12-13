@@ -69,10 +69,18 @@
                                 @else
                                     <strong style="color:#b45309">Kalender semester belum diisi</strong>
                                 @endif
+                                · <strong style="color:{{ $p->tampilkan_kehadiran ? '#166534' : '#b45309' }}">Rekap kehadiran {{ $p->tampilkan_kehadiran ? 'tampil' : 'tidak tampil' }} di rapor</strong>
                             </p>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px">
                             <span style="display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid {{ $p->terbuka ? '#bbf7d0' : '#e2e8f0' }}; background:{{ $p->terbuka ? '#dcfce7' : '#f8fafc' }}; color:{{ $p->terbuka ? '#166534' : '#475569' }}">{{ $p->terbuka ? 'TERBUKA' : 'TERTUTUP' }}</span>
+                            <form method="POST" action="{{ route('diniyah.periode.kehadiran', $p->id) }}">
+                                @csrf @method('PATCH')
+                                <label class="dk-cip" title="Centang bila rekap absensi sudah siap ditampilkan di rapor">
+                                    <input type="checkbox" name="tampilkan_kehadiran" value="1" @checked($p->tampilkan_kehadiran) onchange="this.form.submit()">
+                                    <span style="text-transform:none; letter-spacing:0; color:inherit; font-size:12px; font-weight:700; margin:0">Kehadiran di rapor</span>
+                                </label>
+                            </form>
                             <form method="POST" action="{{ $p->terbuka ? route('diniyah.periode.tutup', $p->id) : route('diniyah.periode.buka', $p->id) }}">
                                 @csrf @method('PATCH')
                                 <button class="dk-tombol {{ $p->terbuka ? 'sekunder' : 'hijau' }}">{{ $p->terbuka ? 'Tutup' : 'Buka' }}</button>

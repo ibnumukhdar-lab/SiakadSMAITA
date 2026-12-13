@@ -29,3 +29,7 @@ Thumbs.db
 
 # folder tarikan sementara dari server (jangan di-commit)
 _dari-server/
+
+# Berkas tinjauan data (bukan kode)
+/daftar-nama-arab-*.csv
+/pratinjau-*.png

@@ -64,7 +64,7 @@
             <div class="dk-kartu">
                 <h2>
                     Isi jadwal sekaligus
-                    <span class="dk-ket">Isi hari &amp; jam untuk banyak mapel lalu simpan sekali. Pilihan jam: 04.30 (ba'da Subuh) dan 19.30 (ba'da Isya). Baris yang dikosongkan dianggap belum dijadwalkan.</span>
+                    <span class="dk-ket">Isi hari &amp; jam untuk banyak mapel lalu simpan sekali. Pilihan jam: 04.30 (ba'da Subuh), 16.30 (ba'da Ashar), dan 19.30 (ba'da Isya). Baris yang dikosongkan dianggap belum dijadwalkan.</span>
                 </h2>
 
                 <form method="POST" action="{{ route('diniyah.jadwal.borongan') }}">

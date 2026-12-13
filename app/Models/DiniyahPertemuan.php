@@ -32,7 +32,7 @@ class DiniyahPertemuan extends Model
         return $this->belongsTo(DiniyahJadwal::class, 'jadwal_id');
     }
 
-    /** Waktu sesi berdasarkan "jam ke" (1 → 04.30, 2 → 19.30). */
+    /** Waktu sesi berdasarkan "jam ke" (1 → 04.30, 2 → 16.30, 3 → 19.30). */
     public function jamLabel(): string
     {
         return DiniyahJadwal::labelJam($this->jam_ke);

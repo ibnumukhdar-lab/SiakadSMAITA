@@ -16,6 +16,9 @@
         ['rekap',   'Rekap Semester', 'diniyah.absensi.rekap', 'absensi-diniyah'],
         ['nilai',   'Nilai',          'diniyah.nilai',   'nilai-diniyah'],
         ['rapor',   'Rapor',          'diniyah.rapor',   null],
+        ['ledger',  'Ledger Angkatan','diniyah.ledger',  null],
+        ['pembinaan', 'Pembinaan',    'diniyah.pembinaan', null],
+        ['tanda-tangan', 'Tanda Tangan', 'diniyah.tanda-tangan', 'kelola-periode-diniyah'],
     ];
     $dk_pengguna = auth()->user();
 @endphp

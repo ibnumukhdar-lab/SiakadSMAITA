@@ -28,12 +28,14 @@ class DiniyahJadwal extends Model
     ];
 
     /**
-     * Jam ke → waktu sebenarnya. Program kajian memakai DUA sesi:
-     * jam ke-1 = 04.30 (ba'da Subuh), jam ke-2 = 19.30 (ba'da Isya).
+     * Jam ke → waktu sebenarnya. Program kajian memakai TIGA sesi:
+     * jam ke-1 = 04.30 (ba'da Subuh), jam ke-2 = 16.30 (ba'da Ashar),
+     * jam ke-3 = 19.30 (ba'da Isya).
      */
     public const WAKTU = [
         1 => '04.30',
-        2 => '19.30',
+        2 => '16.30',
+        3 => '19.30',
     ];
 
     /** Label waktu untuk sebuah "jam ke" (mis. 1 → "04.30"). */

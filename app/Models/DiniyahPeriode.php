@@ -16,6 +16,7 @@ class DiniyahPeriode extends Model
 
     protected $casts = [
         'terbuka' => 'boolean',
+        'tampilkan_kehadiran' => 'boolean',
         'dibuka_pada' => 'datetime',
         'ditutup_pada' => 'datetime',
         'tanggal_mulai' => 'date',

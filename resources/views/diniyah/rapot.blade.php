@@ -62,6 +62,8 @@
         .ttd .peran-id { font-size: 9px; font-weight: 600; color: #94a3b8; }
         .ttd .ruang { height: 62px; }
         .ttd .nama { font-weight: 800; font-size: 12.5px; border-top: 1px solid #94a3b8; padding-top: 3px; }
+        .ttd .nama.arab { font-family: Amiri, serif; font-size: 17px; font-weight: 700; direction: rtl; }
+        .ttd .gelar { font-family: Amiri, serif; font-size: 13px; font-weight: 600; color: #475569; margin-top: 2px; direction: rtl; }
         /* Layar kecil (HP): rapor tetap terbaca tanpa geser ke samping.
            Cetak tetap A4 (lihat @media print di bawah). */
         @media (max-width: 640px) {
@@ -103,6 +105,8 @@
             .ttd .peran-id { font-size: 8px; }
             .ttd .ruang { height: 26px; }
             .ttd .nama { font-size: 11px; }
+            .ttd .nama.arab { font-size: 14.5px; }
+            .ttd .gelar { font-size: 11px; margin-top: 1px; }
             @page { size: A4; margin: 12mm; }
         }
     </style>
@@ -114,6 +118,9 @@
         <button type="button" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     @endif
     <a href="{{ $kembaliKe ?? route('diniyah.rapor', ['periode' => $periode?->id]) }}">&larr; Kembali</a>
+    @if(! empty($bolehPembinaan))
+        <a href="{{ route('diniyah.pembinaan.siswa', ['siswa' => $s->id, 'periode' => $periode?->id]) }}">✎ Pembinaan khusus</a>
+    @endif
     @if(! empty($modeOrtu))
         <span style="font-size: 12px; font-weight: 700; color: #64748b;">Untuk dilihat saja — wali murid tidak dapat mencetak rapor ini.</span>
     @endif
@@ -200,37 +207,64 @@
         </table>
     </div>
 
-    {{-- B. KEHADIRAN --}}
-    <div class="blok">
-        <h2><span class="nomor">ب</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
+    {{-- B. KEHADIRAN — hanya bila saklar periode menyalakannya (sistem absensi belum mapan) --}}
+    @if($tampilkanKehadiran)
+        <div class="blok">
+            <h2><span class="nomor">ب</span>{{ $L('kehadiran') }}<span>Rekap kehadiran (dihitung dari absensi pertemuan)</span></h2>
 
-        <div>
-            <table class="tabel">
-                <tbody>
-                    <tr>
-                        <td class="arab" style="font-size: 15px;">{{ $L('hadir') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
-                        <td class="tengah angka" style="width: 70px;">{{ DiniyahArab::angka($rekap['hadir']) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="arab" style="font-size: 15px;">{{ $L('sakit') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
-                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['sakit']) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="arab" style="font-size: 15px;">{{ $L('izin') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
-                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['izin']) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
-                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['alpa']) }}</td>
-                    </tr>
-                    <tr class="baris-jumlah">
-                        <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
-                        <td class="tengah angka">{{ DiniyahArab::angka($rekap['terjadwal'] ?? $rekap['total']) }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div>
+                <table class="tabel">
+                    <tbody>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">{{ $L('hadir') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
+                            <td class="tengah angka" style="width: 70px;">{{ DiniyahArab::angka($rekap['hadir']) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">{{ $L('sakit') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
+                            <td class="tengah angka">{{ DiniyahArab::angka($rekap['sakit']) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">{{ $L('izin') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
+                            <td class="tengah angka">{{ DiniyahArab::angka($rekap['izin']) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
+                            <td class="tengah angka">{{ DiniyahArab::angka($rekap['alpa']) }}</td>
+                        </tr>
+                        <tr class="baris-jumlah">
+                            <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
+                            <td class="tengah angka">{{ DiniyahArab::angka($rekap['terjadwal'] ?? $rekap['total']) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
+    @endif
+
+    {{-- PEMBINAAN KHUSUS — pengganti sementara rekap kehadiran --}}
+    @if($pembinaan->isNotEmpty())
+    <div class="blok">
+        <h2><span class="nomor">{{ $tampilkanKehadiran ? 'ج' : 'ب' }}</span>{{ $L('pembinaan') }}<span>Pembinaan khusus (jam perbaikan bacaan Al-Qur'an)</span></h2>
+
+        <table class="tabel">
+            <tbody>
+                @foreach($pembinaan as $i => $binaan)
+                    <tr>
+                        <td class="tengah angka" style="width: 34px;">{{ DiniyahArab::angka($i + 1) }}</td>
+                        <td>
+                            @if($binaan->judul)
+                                <span dir="auto" style="font-family: Amiri, serif; font-size: 15px; font-weight: 700;">{{ $binaan->judul }}</span>
+                            @endif
+                            @if($binaan->keterangan)
+                                <span dir="auto" style="display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; overflow-wrap: anywhere;">{{ $binaan->keterangan }}</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
+    @endif
 
     {{-- C. TANDA TANGAN — hanya Kepala Kulliyyat Diiniyyah --}}
     <div class="ttd tunggal">
@@ -238,7 +272,18 @@
             <p class="peran">{{ $L('kepala_diniyah') }}</p>
             <p class="peran-id">Kepala Kulliyyat Diiniyyah</p>
             <div class="ruang"></div>
-            <p class="nama">{{ $kepalaDiniyah->nama ?? '...............................' }}</p>
+            @php
+                $arabNama = trim((string) optional($pengaturan)->kepala_diniyah_nama_arab);
+                $arabGelar = trim((string) optional($pengaturan)->kepala_diniyah_gelar_arab);
+            @endphp
+            @if($arabNama !== '')
+                <p class="nama arab">{{ $arabNama }}</p>
+                @if($arabGelar !== '')
+                    <p class="gelar">{{ $arabGelar }}</p>
+                @endif
+            @else
+                <p class="nama">{{ optional($kepalaDiniyah)->nama ?? '...............................' }}</p>
+            @endif
             @if(! empty($kepalaDiniyah->nipa))
                 <p style="font-size: 9.5px; font-weight: 600; color: #94a3b8;">NIPA: {{ $kepalaDiniyah->nipa }}</p>
             @endif
