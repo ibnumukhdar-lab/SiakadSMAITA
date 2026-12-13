@@ -63,7 +63,6 @@
         .ttd .ruang { height: 62px; }
         .ttd .nama { font-weight: 800; font-size: 12.5px; border-top: 1px solid #94a3b8; padding-top: 3px; }
         .ttd .nama.arab { font-family: Amiri, serif; font-size: 17px; font-weight: 700; direction: rtl; }
-        .ttd .gelar { font-family: Amiri, serif; font-size: 13px; font-weight: 600; color: #475569; margin-top: 2px; direction: rtl; }
         /* Layar kecil (HP): rapor tetap terbaca tanpa geser ke samping.
            Cetak tetap A4 (lihat @media print di bawah). */
         @media (max-width: 640px) {
@@ -106,7 +105,6 @@
             .ttd .ruang { height: 26px; }
             .ttd .nama { font-size: 11px; }
             .ttd .nama.arab { font-size: 14.5px; }
-            .ttd .gelar { font-size: 11px; margin-top: 1px; }
             @page { size: A4; margin: 12mm; }
         }
     </style>
@@ -275,12 +273,11 @@
             @php
                 $arabNama = trim((string) optional($pengaturan)->kepala_diniyah_nama_arab);
                 $arabGelar = trim((string) optional($pengaturan)->kepala_diniyah_gelar_arab);
+                // Gelar menempel di samping nama setelah koma (bukan baris kedua).
+                $arabPenuh = $arabNama . ($arabNama !== '' && $arabGelar !== '' ? '، ' . $arabGelar : '');
             @endphp
             @if($arabNama !== '')
-                <p class="nama arab">{{ $arabNama }}</p>
-                @if($arabGelar !== '')
-                    <p class="gelar">{{ $arabGelar }}</p>
-                @endif
+                <p class="nama arab">{{ $arabPenuh }}</p>
             @else
                 <p class="nama">{{ optional($kepalaDiniyah)->nama ?? '...............................' }}</p>
             @endif

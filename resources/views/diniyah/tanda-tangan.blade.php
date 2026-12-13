@@ -43,7 +43,7 @@
                         </label>
 
                         <label class="dk-lbl">
-                            <span>Gelar Arab — baris kedua (boleh kosong)</span>
+                            <span>Gelar Arab — ditulis setelah koma, di samping nama (boleh kosong)</span>
                             <input name="gelar_arab" dir="rtl" value="{{ old('gelar_arab', $pengaturan->kepala_diniyah_gelar_arab) }}"
                                    placeholder="الماجستير" class="dk-kendali dk-arab">
                         </label>
@@ -68,13 +68,14 @@
                     <p class="peran">رئيس الكُلِّيَّة الدِّينِيَّة</p>
                     <p class="peran-id">Kepala Kulliyyat Diiniyyah</p>
                     <div class="ruang"></div>
-                    @if(! empty($pengaturan->kepala_diniyah_nama_arab))
-                        <p class="nama arab">{{ $pengaturan->kepala_diniyah_nama_arab }}</p>
+                    @php
+                        $pratinjauNama = trim((string) $pengaturan->kepala_diniyah_nama_arab);
+                        $pratinjauGelar = trim((string) $pengaturan->kepala_diniyah_gelar_arab);
+                    @endphp
+                    @if($pratinjauNama !== '')
+                        <p class="nama arab">{{ $pratinjauNama . ($pratinjauGelar !== '' ? '، ' . $pratinjauGelar : '') }}</p>
                     @else
                         <p class="nama">{{ $namaLatin ?: '...............................' }}</p>
-                    @endif
-                    @if(! empty($pengaturan->kepala_diniyah_gelar_arab))
-                        <p class="gelar">{{ $pengaturan->kepala_diniyah_gelar_arab }}</p>
                     @endif
                     @if(! empty($nipa))
                         <p class="nipa">NIPA: {{ $nipa }}</p>
