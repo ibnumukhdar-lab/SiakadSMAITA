@@ -53,6 +53,15 @@
         .angka { font-weight: 800; }
         .predikat { font-family: Amiri, serif; font-size: 15px; }
         .predikat-id { display: block; font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        /* Kelas pengganti ukuran tulis-di-baris supaya cetak F4 bisa diskalakan
+           tanpa mengubah tampilan layar. */
+        .nama-mapel { font-family: Amiri, serif; font-size: 15px; font-weight: 700; }
+        .mapel-id { display: block; font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 600; color: #94a3b8; direction: ltr; }
+        .kehadiran-lb { font-size: 15px; }
+        .kehadiran-id { font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; color: #94a3b8; }
+        .binaan-judul { font-family: Amiri, serif; font-size: 15px; font-weight: 700; }
+        .binaan-ket { display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; overflow-wrap: anywhere; }
+        .ttd-nipa { font-size: 9.5px; font-weight: 600; color: #94a3b8; }
         .baris-jumlah td { background: #f8fafc; font-weight: 800; }
         .ttd { display: flex; gap: 18px; margin-top: 34px; text-align: center; }
         .ttd > div { flex: 1; }
@@ -86,26 +95,43 @@
             body { background: #fff; }
             .bar { display: none !important; }
             .hal { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
-            /* Dipadatkan supaya 1 santri = 1 halaman A4 */
-            .judul { font-size: 17px; padding-bottom: 5px; }
-            .judul-id { font-size: 8.5px; }
-            .identitas { margin-top: 6px; }
-            .identitas td { padding: 1px 5px; font-size: 11.5px; }
-            .identitas .lb { font-size: 13px; }
-            .identitas .lb-id { font-size: 8px; }
-            .nama-arab { font-size: 16px; }
-            .blok { margin-top: 9px; }
-            .blok > h2 span { font-size: 8.5px; }
-            table.tabel td { padding: 2px 6px !important; font-size: 11px !important; }
-            table.tabel th { padding: 2px 6px !important; font-size: 12px !important; }
-            table.tabel td .arab { font-size: 12px !important; line-height: 1.15; }
-            .ttd { margin-top: 10px; }
-            .ttd .peran { font-size: 12.5px; }
-            .ttd .peran-id { font-size: 8px; }
-            .ttd .ruang { height: 26px; }
-            .ttd .nama { font-size: 11px; }
-            .ttd .nama.arab { font-size: 14.5px; }
-            @page { size: A4; margin: 12mm; }
+            /* KERTAS F4 / FOLIO (215 x 330 mm) — 13 Des 2026.
+               Area cetak F4 (191 x 306 mm) ±12% lebih tinggi dari A4, jadi ukuran
+               teks, padding baris, dan jarak antar-blok dinaikkan ±12% supaya
+               halaman terisi proporsional (bukan menggantung di atas) dan tetap
+               1 santri = 1 halaman. */
+            .judul { font-size: 19px; padding-bottom: 6px; }
+            .judul-id { font-size: 9.5px; }
+            .identitas { margin-top: 8px; }
+            .identitas td { padding: 2px 6px; font-size: 12.5px; }
+            .identitas .lb { font-size: 14.5px; }
+            .identitas .lb-id { font-size: 9px; }
+            .nama-arab { font-size: 18px; }
+            .blok { margin-top: 14px; }
+            .blok > h2 { font-size: 19px; margin-bottom: 7px; }
+            .blok > h2 .nomor { min-width: 24px; font-size: 14px; }
+            .blok > h2 span { font-size: 9.5px; }
+            table.tabel td { padding: 5px 8px !important; font-size: 12.5px !important; }
+            table.tabel th { padding: 5px 8px !important; font-size: 14px !important; }
+            table.tabel th span { font-size: 9px !important; }
+            table.tabel td .arab { font-size: 13.5px !important; line-height: 1.25; }
+            .nama-mapel { font-size: 17px; }
+            .mapel-id { font-size: 10.5px; }
+            .kehadiran-lb { font-size: 17px; }
+            .kehadiran-id { font-size: 9.5px; }
+            .binaan-judul { font-size: 17px; }
+            .binaan-ket { font-size: 13px; }
+            .predikat { font-size: 17px; }
+            .predikat-id { font-size: 9.5px; }
+            .baris-jumlah td { font-size: 13.5px !important; }
+            .ttd { margin-top: 26px; }
+            .ttd .peran { font-size: 15px; }
+            .ttd .peran-id { font-size: 9px; }
+            .ttd .ruang { height: 44px; }
+            .ttd .nama { font-size: 12.5px; }
+            .ttd .nama.arab { font-size: 18px; }
+            .ttd-nipa { font-size: 10.5px; }
+            @page { size: 215mm 330mm; margin: 12mm; }
         }
     </style>
 </head>
@@ -173,8 +199,8 @@
                     <tr>
                         <td class="tengah angka">{{ DiniyahArab::angka($i + 1) }}</td>
                         <td>
-                            <span class="arab" style="font-size: 15px; font-weight: 700;">{{ $baris['mapel']->nama_arab ?: $baris['mapel']->nama }}</span>
-                            <span style="display: block; font-size: 9.5px; color: #94a3b8; font-weight: 600;">{{ $baris['mapel']->nama }}</span>
+                            <span class="arab nama-mapel">{{ $baris['mapel']->nama_arab ?: $baris['mapel']->nama }}</span>
+                            <span class="mapel-id">{{ $baris['mapel']->nama }}</span>
                         </td>
                         <td class="tengah angka">{{ $baris['nilai'] !== null ? DiniyahArab::angka($baris['nilai']) : '—' }}</td>
                         <td class="tengah predikat">
@@ -214,23 +240,23 @@
                 <table class="tabel">
                     <tbody>
                         <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('hadir') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Hadir)</span></td>
+                            <td class="arab kehadiran-lb">{{ $L('hadir') }} <span class="kehadiran-id">(Hadir)</span></td>
                             <td class="tengah angka" style="width: 70px;">{{ DiniyahArab::angka($rekap['hadir']) }}</td>
                         </tr>
                         <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('sakit') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Sakit)</span></td>
+                            <td class="arab kehadiran-lb">{{ $L('sakit') }} <span class="kehadiran-id">(Sakit)</span></td>
                             <td class="tengah angka">{{ DiniyahArab::angka($rekap['sakit']) }}</td>
                         </tr>
                         <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('izin') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Izin)</span></td>
+                            <td class="arab kehadiran-lb">{{ $L('izin') }} <span class="kehadiran-id">(Izin)</span></td>
                             <td class="tengah angka">{{ DiniyahArab::angka($rekap['izin']) }}</td>
                         </tr>
                         <tr>
-                            <td class="arab" style="font-size: 15px;">{{ $L('alpa') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Alpa)</span></td>
+                            <td class="arab kehadiran-lb">{{ $L('alpa') }} <span class="kehadiran-id">(Alpa)</span></td>
                             <td class="tengah angka">{{ DiniyahArab::angka($rekap['alpa']) }}</td>
                         </tr>
                         <tr class="baris-jumlah">
-                            <td class="arab" style="font-size: 15px;">{{ $L('total_pertemuan') }} <span style="font-family: Inter; font-size: 8.5px; font-weight: 600; color: #94a3b8;">(Jumlah pertemuan)</span></td>
+                            <td class="arab kehadiran-lb">{{ $L('total_pertemuan') }} <span class="kehadiran-id">(Jumlah pertemuan)</span></td>
                             <td class="tengah angka">{{ DiniyahArab::angka($rekap['terjadwal'] ?? $rekap['total']) }}</td>
                         </tr>
                     </tbody>
@@ -251,10 +277,10 @@
                         <td class="tengah angka" style="width: 34px;">{{ DiniyahArab::angka($i + 1) }}</td>
                         <td>
                             @if($binaan->judul)
-                                <span dir="auto" style="font-family: Amiri, serif; font-size: 15px; font-weight: 700;">{{ $binaan->judul }}</span>
+                                <span dir="auto" class="binaan-judul">{{ $binaan->judul }}</span>
                             @endif
                             @if($binaan->keterangan)
-                                <span dir="auto" style="display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; overflow-wrap: anywhere;">{{ $binaan->keterangan }}</span>
+                                <span dir="auto" class="binaan-ket">{{ $binaan->keterangan }}</span>
                             @endif
                         </td>
                     </tr>
@@ -282,7 +308,7 @@
                 <p class="nama">{{ optional($kepalaDiniyah)->nama ?? '...............................' }}</p>
             @endif
             @if(! empty($kepalaDiniyah->nipa))
-                <p style="font-size: 9.5px; font-weight: 600; color: #94a3b8;">NIPA: {{ $kepalaDiniyah->nipa }}</p>
+                <p class="ttd-nipa">NIPA: {{ $kepalaDiniyah->nipa }}</p>
             @endif
         </div>
     </div>
