@@ -8,6 +8,10 @@
      * - Tabel project: kolom Tahapan dipecah menjadi kolom per tahap (Observasi, Perencanaan, dst),
      *   nama project dibuat lebih lebar, nilai akhir di kolom paling kanan.
      * - Kartu rekap di bagian C dipenuhi kiri-kanan dan ukurannya diperkecil.
+     *
+     * Revisi 14 Des 2026 (permintaan Fahri): ukuran kertas cetak A4 → F4 (215 × 330 mm)
+     * dan blok tanda tangan diberi ruang kosong yang lega (+36px tinggi ruang ttd,
+     * jarak atas 16px, blok ttd dijaga tidak terpotong antar halaman).
      */
     $namaSekolah = $pengaturan->nama_sekolah ?? 'SMA IT Arafah';
     $dicetak = now()->format('d/m/Y H:i');
@@ -36,11 +40,11 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: "Segoe UI", Tahoma, sans-serif; color: #0f172a; margin: 0; padding: 18px; background: #f1f5f9; font-size: 13px; }
-        .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; max-width: 210mm; margin: 0 auto 14px; }
+        .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; max-width: 215mm; margin: 0 auto 14px; }
         .bar a, .bar button { height: 38px; padding: 0 15px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff;
             color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
         .bar .utama { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
-        .hal { background: #fff; max-width: 210mm; margin: 0 auto 18px; padding: 14mm 12mm; border-radius: 6px; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+        .hal { background: #fff; max-width: 215mm; min-height: 330mm; margin: 0 auto 18px; padding: 14mm 12mm; border-radius: 6px; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
         .judul { text-align: center; margin: 0 0 14px; padding: 11px 0 10px; border-top: 3px solid #1e3a8a; border-bottom: 1px solid #cbd5e1; }
         .judul h2 { margin: 0; font-size: 17px; letter-spacing: 1.2px; text-transform: uppercase; }
         .judul p { margin: 4px 0 0; font-size: 12px; color: #475569; }
@@ -91,9 +95,9 @@
         .catatan { border: 1px solid #e2e8f0; border-radius: 9px; padding: 11px 14px; margin-top: 13px; font-size: 12.5px; line-height: 1.6; }
         .catatan .t { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #475569; margin-bottom: 4px; }
         .garis { border-bottom: 1px dashed #cbd5e1; height: 18px; }
-        .ttd { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; font-size: 12.5px; text-align: center; }
+        .ttd { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; font-size: 12.5px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
         .ttd .k2 { flex: 1; }
-        .ttd .ruang { height: 54px; }
+        .ttd .ruang { height: 78px; }
         .ttd .nama { font-weight: 700; border-top: 1px solid #94a3b8; padding-top: 4px; }
         .ttd .nipa { font-size: 11px; color: #475569; margin-top: 3px; }
         .kaki { margin-top: 13px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 7px; }
@@ -101,9 +105,10 @@
         @media print {
             body { padding: 0; background: #fff; }
             .tanpa-cetak { display: none !important; }
-            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; padding: 0; }
+            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; min-height: 0; padding: 0; }
             .hal + .hal { page-break-before: always; }
-            @page { size: A4 portrait; margin: 9mm 10mm; }
+            /* F4 / Folio = 215 × 330 mm (revisi 14 Des 2026) */
+            @page { size: 215mm 330mm; margin: 9mm 10mm; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .judul { padding: 5px 0 4px; margin-bottom: 7px; }
             .judul h2 { font-size: 13.5px; }
@@ -131,10 +136,12 @@
             .catatan { padding: 5px 9px; margin-top: 5px; font-size: 9.5px; line-height: 1.45; }
             .catatan .t { font-size: 9px; margin-bottom: 2px; }
             .garis { height: 7px; }
-            .ttd { margin-top: 6px; font-size: 10px; }
-            .ttd .ruang { height: 22px; }
-            .ttd .nipa { font-size: 9px; }
-            .kaki { margin-top: 6px; font-size: 9px; padding-top: 5px; }
+            .ttd { margin-top: 16px; font-size: 10px; }
+            /* Ruang tanda tangan dilegakan untuk kertas F4 (revisi 14 Des 2026) */
+            .ttd .ruang { height: 58px; }
+            .ttd .nama { padding-top: 6px; }
+            .ttd .nipa { font-size: 9px; margin-top: 4px; }
+            .kaki { margin-top: 10px; font-size: 9px; padding-top: 5px; }
         }
 
         @media (max-width: 760px) {
