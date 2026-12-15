@@ -152,7 +152,7 @@
             .kop .inisial { width: 42px; height: 42px; font-size: 18px; border-radius: 8px; }
             .kop h1 { font-size: 15px; }
             .kop p { font-size: 10px; }
-            .judul { margin: 0 0 6px; padding: 6px 0 5px; }
+            .judul { margin: 0 0 5px; padding: 5px 0 4px; }
             .judul h2 { font-size: 13px; }
             .judul p { font-size: 10.5px; }
             .identitas { font-size: 10.5px; padding: 4px 10px; gap: 1px 16px; }
@@ -165,7 +165,7 @@
             .predikat.kata { width: auto; padding: 0 6px; font-size: 10px; }
             .judul-tabel { font-size: 10.5px; margin: 4px 0 2px; }
             table { font-size: 9.5px; margin-bottom: 2px; }
-            th, td { padding: 0.7px 5px; }
+            th, td { padding: 0.4px 5px; }
             th { font-size: 9px; }
             .bar-skor { height: 3px; margin-top: 2px; }
             .bar-skor span { height: 3px; }
@@ -180,7 +180,7 @@
             .catatan .t { font-size: 9.5px; }
             .garis { height: 8px; }
             .ttd { margin-top: 4px; font-size: 10px; }
-            .ttd .ruang { height: 24px; }
+            .ttd .ruang { height: 21px; }
             .ttd .nipa { font-size: 9px; margin-top: 1px; }
             .kaki { margin-top: 4px; font-size: 9px; padding-top: 4px; }
         }
