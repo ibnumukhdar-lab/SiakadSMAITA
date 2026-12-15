@@ -23,6 +23,14 @@
                 </p>
             </div>
 
+            @if($modeAdmin ?? false)
+                <div class="bg-blue-50 border border-blue-200 text-blue-900 p-3.5 mb-3 rounded-xl text-[12.5px] leading-relaxed">
+                    <strong>Mode admin (Super Admin)</strong> — menampilkan isian lembar milik
+                    <strong>{{ $namaPenilaiTarget }}</strong> yang sudah tersimpan (Adab &amp; Keasramaan).
+                    Yang belum terisi hanya bagian yang memang belum diisi. Bila Anda menyimpan, nilai masuk ke lembar musyrif tersebut.
+                </div>
+            @endif
+
             @if(session('success'))
                 <div class="bg-green-100 border-l-4 border-green-500 text-green-800 p-3.5 mb-3 rounded shadow-sm text-sm">{{ session('success') }}</div>
             @endif
@@ -70,6 +78,9 @@
 
             <form action="{{ route('penilaian.isi.simpan', $siswa->id) }}" method="POST">
                 @csrf
+                @if($modeAdmin ?? false)
+                    <input type="hidden" name="penilai_target" value="{{ $penilaiTarget }}">
+                @endif
                 @if($berikutnya)
                     <input type="hidden" name="berikutnya" value="{{ $berikutnya }}">
                 @endif

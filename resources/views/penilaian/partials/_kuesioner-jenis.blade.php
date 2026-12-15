@@ -4,7 +4,10 @@
            $terisi (jumlah pertanyaan yang sudah terisi), $terbuka (bool).
 --}}
 @php
-    $skala = [1 => 'Sangat kurang', 2 => 'Kurang', 3 => 'Cukup', 4 => 'Baik', 5 => 'Sangat baik'];
+    $isMutabaah = ($jenis === 'mutabaah');
+    $skala = $isMutabaah
+        ? [1 => 'Jarang', 2 => 'Jarang', 3 => 'Mulai Sering', 4 => 'Terbiasa', 5 => 'Istiqomah']
+        : [1 => 'Sangat kurang', 2 => 'Kurang', 3 => 'Cukup', 4 => 'Baik', 5 => 'Sangat baik'];
 @endphp
 
 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-3">
@@ -20,9 +23,14 @@
     </div>
 
     <div class="p-3 sm:p-4">
+        @if($isMutabaah)
+            <div class="text-[11.5px] text-slate-500 mb-2.5">
+                Skala: <strong>1–2 Jarang</strong> · <strong>3 Mulai Sering</strong> · <strong>4 Terbiasa</strong> · <strong>5 Istiqomah</strong>
+            </div>
+        @endif
         @forelse($kriteria as $i => $k)
             @php $terpilih = (int) ($jawaban[$k->id] ?? 0); @endphp
-            <div class="border border-slate-200 rounded-xl p-3 sm:p-3.5 {{ $loop->last ? '' : 'mb-2.5' }}">
+            <div class="soal-kartu border border-slate-200 rounded-xl p-3 sm:p-3.5 {{ $loop->last ? '' : 'mb-2.5' }}">
                 <div class="flex items-start gap-2 mb-2">
                     <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-500">{{ $i + 1 }}</span>
                     <div class="min-w-0">
@@ -35,13 +43,24 @@
 
                 <div class="grid grid-cols-5 gap-1.5">
                     @for($n = 1; $n <= 5; $n++)
-                        <label class="cursor-pointer">
-                            <input type="radio" name="skor[{{ $jenis }}][{{ $k->id }}]" value="{{ $n }}" class="peer sr-only" @checked($terpilih === $n) @required($terbuka)>
+                        <label class="cursor-pointer" title="{{ $skala[$n] }}">
+                            <input type="radio" name="skor[{{ $jenis }}][{{ $k->id }}]" value="{{ $n }}"
+                                   data-label="{{ $skala[$n] }}"
+                                   class="peer sr-only" @checked($terpilih === $n) @required($terbuka)
+                                   @if($isMutabaah)
+                                       onchange="(function(el){var kotak=el.closest('.soal-kartu'); if(!kotak){return;} var b=kotak.querySelector('[data-label-skor] span'); if(!b){return;} b.textContent=el.dataset.label; b.classList.remove('hidden');})(this)"
+                                   @endif>
                             <span class="flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-600 transition peer-checked:border-blue-900 peer-checked:bg-blue-900 peer-checked:text-white hover:border-blue-400">{{ $n }}</span>
                             <span class="sr-only">{{ $skala[$n] }}</span>
                         </label>
                     @endfor
                 </div>
+
+                @if($isMutabaah)
+                    <div data-label-skor class="mt-1.5">
+                        <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 text-blue-900 px-2 py-0.5 text-[11.5px] font-semibold {{ $terpilih ? '' : 'hidden' }}">{{ $terpilih ? ($skala[$terpilih] ?? '') : '' }}</span>
+                    </div>
+                @endif
             </div>
         @empty
             <div class="text-[13px] text-slate-400">Belum ada pertanyaan aktif untuk bagian ini.</div>

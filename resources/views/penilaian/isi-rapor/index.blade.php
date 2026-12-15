@@ -71,7 +71,7 @@
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-3">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
-                        <div class="text-[13.5px] font-bold text-slate-800">Progres saya</div>
+                        <div class="text-[13.5px] font-bold text-slate-800">{{ auth()->user()->hasRole('Super Admin') ? 'Progres keseluruhan (semua penilai)' : 'Progres saya' }}</div>
                         <div class="text-[12px] text-slate-500 mt-0.5">
                             Terisi <strong class="text-slate-800">{{ $totalLengkap }}</strong> dari {{ $totalTarget }} santri
                             @if($divisi) {{ $divisi }} @endif

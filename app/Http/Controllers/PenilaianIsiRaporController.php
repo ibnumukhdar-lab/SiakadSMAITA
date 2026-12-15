@@ -9,6 +9,7 @@ use App\Models\PenilaianKriteria;
 use App\Models\PenilaianPeriode;
 use App\Models\PenilaianSesi;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -139,9 +140,33 @@ class PenilaianIsiRaporController extends Controller
             $kriteria[$jenis] = PenilaianKriteria::daftarAktif($jenis);
         }
 
+        // Super Admin: kalau lembar sendiri belum ada isinya, pinjam lembar musyrif yang
+        // sudah terisi untuk santri ini supaya data sebelumnya langsung terlihat & bisa dilanjutkan.
+        $penilaiId = (int) Auth::id();
+        $modeAdmin = false;
+        $namaPenilaiTarget = null;
+
+        if ($user->hasRole('Super Admin') && $periode) {
+            $punyaSendiri = DB::table('penilaian_jawaban as j')
+                ->join('penilaian_sesi as s', 's.id', '=', 'j.sesi_id')
+                ->where('s.periode_id', $periode->id)
+                ->where('s.penilai_id', Auth::id())
+                ->where('j.siswa_id', $siswa->id)
+                ->exists();
+
+            if (! $punyaSendiri) {
+                $pinjam = $this->pilihPenilaiLembar($periode, (int) $siswa->id);
+                if ($pinjam) {
+                    $penilaiId = $pinjam['id'];
+                    $namaPenilaiTarget = $pinjam['nama'];
+                    $modeAdmin = true;
+                }
+            }
+        }
+
         $jawaban = [];
         foreach (array_keys($kriteria) as $jenis) {
-            $sesi = $this->sesiSaya($periode, $jenis, hanyaBaca: true);
+            $sesi = $this->sesiSaya($periode, $jenis, hanyaBaca: true, penilaiId: $penilaiId);
             $jawaban[$jenis] = $sesi
                 ? PenilaianJawaban::where('sesi_id', $sesi->id)->where('siswa_id', $siswa->id)->pluck('skor', 'kriteria_id')->toArray()
                 : [];
@@ -157,6 +182,9 @@ class PenilaianIsiRaporController extends Controller
             'kamarId' => $kamarId,
             'kriteria' => $kriteria,
             'jawaban' => $jawaban,
+            'modeAdmin' => $modeAdmin,
+            'penilaiTarget' => $penilaiId,
+            'namaPenilaiTarget' => $namaPenilaiTarget,
             'catatan' => $periode ? CatatanRaport::where('jenis', 'adab')
                 ->where('siswa_id', $siswa->id)
                 ->where('penilaian_periode_id', $periode->id)
@@ -203,13 +231,24 @@ class PenilaianIsiRaporController extends Controller
 
         $request->validate($aturan, [], $namaAtribut);
 
-        DB::transaction(function () use ($periode, $kriteria, $request, $siswa) {
+        // Super Admin boleh melanjutkan lembar musyrif yang sudah ada (dikirim lewat penilai_target).
+        $penilaiId = (int) Auth::id();
+        $namaTarget = null;
+        if ($user->hasRole('Super Admin') && $request->filled('penilai_target')) {
+            $target = User::find((int) $request->input('penilai_target'));
+            if ($target && ($target->can('nilai-adab') || $target->can('nilai-keasramaan'))) {
+                $penilaiId = (int) $target->id;
+                $namaTarget = $target->name;
+            }
+        }
+
+        DB::transaction(function () use ($periode, $kriteria, $request, $siswa, $penilaiId) {
             foreach ($kriteria as $jenis => $daftar) {
                 if ($daftar->isEmpty()) {
                     continue;
                 }
 
-                $sesi = $this->sesiSaya($periode, $jenis);
+                $sesi = $this->sesiSaya($periode, $jenis, penilaiId: $penilaiId);
 
                 foreach ($daftar as $k) {
                     PenilaianJawaban::updateOrCreate(
@@ -223,7 +262,8 @@ class PenilaianIsiRaporController extends Controller
         });
 
         $kamar = $this->kamarSiswa($siswa->id);
-        $pesan = 'Nilai ' . $siswa->nama_lengkap . ($kamar ? ' (kamar ' . $kamar . ')' : '') . ' tersimpan — Adab, Keasramaan & Mutabaah sekaligus.';
+        $pesan = 'Nilai ' . $siswa->nama_lengkap . ($kamar ? ' (kamar ' . $kamar . ')' : '') . ' tersimpan — Adab, Keasramaan & Mutabaah sekaligus.'
+            . ($namaTarget ? ' (lembar ' . $namaTarget . ')' : '');
 
         if ($request->boolean('lanjut') && $request->filled('berikutnya')) {
             return redirect()->route('penilaian.isi.form', $request->input('berikutnya'))->with('success', $pesan . ' Lanjut ke anak berikutnya.');
@@ -279,22 +319,64 @@ class PenilaianIsiRaporController extends Controller
         return $user->hasRole('Super Admin') || $user->can('nilai-adab') || $user->can('nilai-keasramaan');
     }
 
-    /** Lembar penilaian saya (dibuat otomatis di belakang layar, tidak perlu ditekan musyrif). */
-    private function sesiSaya(?PenilaianPeriode $periode, string $jenis, bool $hanyaBaca = false): ?PenilaianSesi
+    /**
+     * Pilih lembar musyrif yang sudah terisi untuk satu santri (dipakai Super Admin
+     * agar tidak melihat formulir kosong padahal data musyrif sudah ada).
+     * Prioritas: musyrif kamar santri tersebut, lalu penilai dengan jawaban terbanyak.
+     */
+    private function pilihPenilaiLembar(?PenilaianPeriode $periode, int $siswaId): ?array
     {
         if (! $periode) {
             return null;
         }
 
+        $baris = DB::table('penilaian_jawaban as j')
+            ->join('penilaian_sesi as s', 's.id', '=', 'j.sesi_id')
+            ->where('s.periode_id', $periode->id)
+            ->where('j.siswa_id', $siswaId)
+            ->where('s.penilai_id', '!=', Auth::id())
+            ->select('s.penilai_id', DB::raw('COUNT(*) as jumlah'), DB::raw('MAX(j.updated_at) as terakhir'))
+            ->groupBy('s.penilai_id')
+            ->get();
+
+        if ($baris->isEmpty()) {
+            return null;
+        }
+
+        $musyrifKamar = DB::table('asrama_members as m')
+            ->join('asrama_kamars as k', 'k.id', '=', 'm.kamar_id')
+            ->where('m.student_id', $siswaId)
+            ->whereNull('m.tanggal_keluar')
+            ->value('k.musyrif_id');
+
+        $pilih = $musyrifKamar
+            ? $baris->firstWhere('penilai_id', $musyrifKamar)
+            : null;
+        $pilih = $pilih ?: $baris->sortBy([['jumlah', 'desc'], ['terakhir', 'desc']])->first();
+
+        $nama = DB::table('users')->where('id', $pilih->penilai_id)->value('name');
+
+        return ['id' => (int) $pilih->penilai_id, 'nama' => $nama ?: 'Musyrif'];
+    }
+
+    /** Lembar penilaian milik penilai tertentu (default: saya). */
+    private function sesiSaya(?PenilaianPeriode $periode, string $jenis, bool $hanyaBaca = false, ?int $penilaiId = null): ?PenilaianSesi
+    {
+        if (! $periode) {
+            return null;
+        }
+
+        $penilaiId = $penilaiId ?? (int) Auth::id();
+
         if ($hanyaBaca) {
             return PenilaianSesi::where('jenis', $jenis)
                 ->where('periode_id', $periode->id)
-                ->where('penilai_id', Auth::id())
+                ->where('penilai_id', $penilaiId)
                 ->first();
         }
 
         return PenilaianSesi::firstOrCreate(
-            ['jenis' => $jenis, 'periode_id' => $periode->id, 'penilai_id' => Auth::id()],
+            ['jenis' => $jenis, 'periode_id' => $periode->id, 'penilai_id' => $penilaiId],
             ['penilai_peran' => 'musyrif', 'status' => 'draft']
         );
     }
@@ -316,16 +398,20 @@ class PenilaianIsiRaporController extends Controller
 
         $jenisWajib = array_keys(array_filter($jumlah, fn ($n) => $n > 0));
 
-        $sesiIds = PenilaianSesi::where('periode_id', $periode->id)
-            ->where('penilai_id', Auth::id())
-            ->pluck('id', 'jenis');
+        // Musyrif: hanya lembar miliknya. Super Admin: gabungan semua lembar
+        // (santri dianggap lengkap bila ada penilai yang sudah mengisi penuh).
+        $superAdmin = Auth::user()->hasRole('Super Admin');
 
-        if ($sesiIds->isEmpty()) {
+        $sesi = PenilaianSesi::where('periode_id', $periode->id)
+            ->when(! $superAdmin, fn ($q) => $q->where('penilai_id', Auth::id()))
+            ->get(['id', 'jenis']);
+
+        if ($sesi->isEmpty()) {
             return [];
         }
 
         $query = PenilaianJawaban::query()
-            ->whereIn('sesi_id', $sesiIds->values()->all())
+            ->whereIn('sesi_id', $sesi->pluck('id')->all())
             ->selectRaw('siswa_id, sesi_id, COUNT(*) as jumlah')
             ->groupBy('siswa_id', 'sesi_id');
 
@@ -333,8 +419,9 @@ class PenilaianIsiRaporController extends Controller
             $query->whereIn('siswa_id', $siswaIds);
         }
 
-        $jenisPerSesi = $sesiIds->flip(); // sesi_id => jenis
+        $jenisPerSesi = $sesi->pluck('jenis', 'id');
         $status = [];
+        $maks = [];
 
         foreach ($query->get() as $baris) {
             $jenis = $jenisPerSesi[$baris->sesi_id] ?? null;
@@ -344,15 +431,16 @@ class PenilaianIsiRaporController extends Controller
             }
 
             $status[$baris->siswa_id]['terisi'] = true;
-            $status[$baris->siswa_id][$jenis] = ((int) $baris->jumlah) >= ($jumlah[$jenis] ?? 0);
+            $maks[$baris->siswa_id][$jenis] = max($maks[$baris->siswa_id][$jenis] ?? 0, (int) $baris->jumlah);
         }
 
         foreach ($status as $sid => $d) {
             $lengkap = $jenisWajib !== [];
             foreach ($jenisWajib as $jenis) {
-                if (! ($d[$jenis] ?? false)) {
+                $penuh = ($maks[$sid][$jenis] ?? 0) >= $jumlah[$jenis];
+                $status[$sid][$jenis] = $penuh;
+                if (! $penuh) {
                     $lengkap = false;
-                    break;
                 }
             }
             $status[$sid]['lengkap'] = $lengkap;
