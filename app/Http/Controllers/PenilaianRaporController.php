@@ -41,6 +41,37 @@ class PenilaianRaporController extends Controller
         return self::SKALA[$bulat] ?? '-';
     }
 
+    /** Predikat khusus satu jenis penilaian untuk rapor cetak. */
+    public static function predikatJenis(string $jenis, $nilai): ?string
+    {
+        if ($nilai === null) {
+            return null;
+        }
+
+        $predikat = PenilaianPengaturan::predikat($nilai);
+
+        if ($jenis === 'mutabaah') {
+            return [
+                'A' => 'Istiqomah',
+                'B' => 'Terbiasa',
+                'C' => 'Mulai Sering',
+                'D' => 'Jarang',
+            ][$predikat] ?? $predikat;
+        }
+
+        return $predikat;
+    }
+
+    /** Nama jenis penilaian pada rapor cetak. */
+    public static function labelJenisRapor(string $jenis): string
+    {
+        if ($jenis === 'mutabaah') {
+            return 'Pembiasaan Amalan Sunnah';
+        }
+
+        return PenilaianSesi::JENIS[$jenis] ?? ucfirst($jenis);
+    }
+
     /** Halaman pemilih: pilih periode + kamar/kelas, lalu cetak per anak atau per kamar. */
     public function index(Request $request)
     {
@@ -406,7 +437,7 @@ class PenilaianRaporController extends Controller
         }
 
         // Rapor TIDAK menampilkan skor 1-5: tiap aspek langsung dikonversi ke NILAI 0-100.
-        $aspek = $kriteria->map(function ($k) use ($rataAspek) {
+        $aspek = $kriteria->map(function ($k) use ($rataAspek, $jenis) {
             $data = $rataAspek[$k->id] ?? null;
             $rataSkor = $data ? round($data['rata'], 2) : null;
             $nilai = $rataSkor !== null ? round($rataSkor / 5 * 100, 2) : null;
@@ -415,7 +446,7 @@ class PenilaianRaporController extends Controller
                 'pertanyaan' => $k->pertanyaan,
                 'rata' => $rataSkor,
                 'nilai' => $nilai,
-                'predikat' => PenilaianPengaturan::predikat($nilai),
+                'predikat' => self::predikatJenis($jenis, $nilai),
                 'label' => $data ? self::labelSkala($data['rata']) : null,
                 'jumlah_penilai' => $data['jumlah'] ?? 0,
             ];
@@ -426,14 +457,17 @@ class PenilaianRaporController extends Controller
             ? round($aspek->sum(fn ($a) => $a['nilai'] ?? 0) / $terisi, 2)
             : null;
 
-        return array_merge($this->ringkas($entri), [
+        $ringkas = $this->ringkas($entri);
+        $ringkas['predikat'] = self::predikatJenis($jenis, $ringkas['rata']);
+
+        return array_merge($ringkas, [
             'jenis' => $jenis,
-            'label_jenis' => PenilaianSesi::JENIS[$jenis] ?? ucfirst($jenis),
+            'label_jenis' => self::labelJenisRapor($jenis),
             'aspek' => $aspek,
             'jumlah_aspek' => $kriteria->count(),
             'aspek_terisi' => $terisi,
             'nilai_aspek' => $nilaiAspekSemua,
-            'predikat_aspek' => PenilaianPengaturan::predikat($nilaiAspekSemua),
+            'predikat_aspek' => self::predikatJenis($jenis, $nilaiAspekSemua),
             'rata_aspek' => $nilaiAspekSemua === null ? null : round($nilaiAspekSemua / 100 * 5, 2),
         ]);
     }

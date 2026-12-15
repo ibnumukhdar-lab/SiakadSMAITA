@@ -22,11 +22,30 @@
         return $label . ' ' . $teks . ' (nilai ' . $data['rata'] . ' · predikat ' . $predikat . ').';
     };
 
+    // Kesimpulan khusus C. Pembiasaan Amalan Sunnah (predikat kata, bukan A-D).
+    $kesimpulanPembiasaan = function ($data) {
+        if (($data['rata'] ?? null) === null) {
+            return 'Pembiasaan Amalan Sunnah: belum ada penilaian pada periode ini.';
+        }
+
+        $predikat = $data['predikat'] ?? '-';
+
+        $teks = match ($predikat) {
+            'Istiqomah' => 'sudah istiqomah — pertahankan dan jadikan teladan',
+            'Terbiasa' => 'sudah terbiasa — terus ditingkatkan',
+            'Mulai Sering' => 'mulai sering dilakukan — perlu pembiasaan rutin',
+            'Jarang' => 'masih jarang — perlu pendampingan dan motivasi',
+            default => 'perlu pembinaan',
+        };
+
+        return 'Pembiasaan Amalan Sunnah ' . $teks . ' (nilai ' . $data['rata'] . ' · ' . $predikat . ').';
+    };
+
     $kelasKartu = function ($predikat) {
         return match ($predikat) {
-            'A', 'B' => 'baik',
-            'C' => 'cukup',
-            'D' => 'kurang',
+            'A', 'B', 'Istiqomah', 'Terbiasa' => 'baik',
+            'C', 'Mulai Sering' => 'cukup',
+            'D', 'Jarang' => 'kurang',
             default => '',
         };
     };
@@ -90,6 +109,7 @@
         .kartu.kurang { border-color: #fecaca; background: #fef2f2; }
         .predikat { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px;
                     border: 1px solid #cbd5e1; background: #fff; font-weight: 800; font-size: 14px; vertical-align: middle; }
+        .predikat.kata { width: auto; padding: 0 8px; font-size: 11.5px; letter-spacing: .2px; }
 
         /* ===== Tabel aspek ===== */
         table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 4px; }
@@ -139,6 +159,7 @@
             .kartu .angka { font-size: 19px; }
             .kartu .meta { font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
             .predikat { width: 24px; height: 24px; font-size: 12.5px; }
+            .predikat.kata { width: auto; padding: 0 6px; font-size: 10px; }
             .judul-tabel { font-size: 10.5px; margin: 6px 0 3px; }
             table { font-size: 9.5px; margin-bottom: 3px; }
             th, td { padding: 1.5px 5px; }
@@ -243,9 +264,9 @@
 
             @include('penilaian.partials._tabel-rapot', ['judul' => 'A. Rincian Penilaian Adab', 'data' => $adab])
             @include('penilaian.partials._tabel-rapot', ['judul' => 'B. Rincian Penilaian Keasramaan', 'data' => $asrama])
-            @include('penilaian.partials._tabel-rapot', ['judul' => 'C. Rincian Penilaian Mutabaah Amalan Sunnah', 'data' => $mutabaah])
+            @include('penilaian.partials._tabel-rapot', ['judul' => 'C. Rincian Penilaian Pembiasaan Amalan Sunnah', 'data' => $mutabaah])
 
-            <div class="judul-tabel">D. Rekap Nilai Adab, Keasramaan &amp; Mutabaah Amalan Sunnah</div>
+            <div class="judul-tabel">D. Rekap Nilai Adab, Keasramaan &amp; Pembiasaan Amalan Sunnah</div>
             <div class="nilai">
                 <div class="kartu {{ $kelasKartu($adab['predikat'] ?? null) }}">
                     <div class="label">Nilai Adab</div>
@@ -294,11 +315,11 @@
                 </div>
 
                 <div class="kartu {{ $kelasKartu($mutabaah['predikat'] ?? null) }}">
-                    <div class="label">Nilai Mutabaah Amalan Sunnah</div>
+                    <div class="label">Nilai Pembiasaan Amalan Sunnah</div>
                     @if($adaMutabaah)
                         <div class="angka">{{ number_format($mutabaah['rata'], 2) }} <small>/ 100</small></div>
                         <div class="meta">
-                            Predikat <span class="predikat">{{ $mutabaah['predikat'] }}</span>
+                            Predikat <span class="predikat kata">{{ $mutabaah['predikat'] }}</span>
                             · dinilai {{ count($mutabaah['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} musyrif divisi
                             @if(! empty($mutabaah['penilai']))
                                 <br>Pengisi: {{ implode(', ', $mutabaah['penilai']) }}
@@ -312,7 +333,7 @@
                         </div>
                     @else
                         <div class="angka"><span class="kosong">belum dinilai</span></div>
-                        <div class="meta">Belum ada penilaian Mutabaah Amalan Sunnah pada periode ini.</div>
+                        <div class="meta">Belum ada penilaian Pembiasaan Amalan Sunnah pada periode ini.</div>
                     @endif
                 </div>
             </div>
@@ -321,7 +342,7 @@
                 <div>
                     <div class="t">Rata-rata Nilai Keseluruhan</div>
                     <div class="sub">
-                        Dihitung dari {{ $jumlahAspekTerisi }} aspek yang sudah dinilai (Adab + Keasramaan + Mutabaah Amalan Sunnah).
+                        Dihitung dari {{ $jumlahAspekTerisi }} aspek yang sudah dinilai (Adab + Keasramaan + Pembiasaan Amalan Sunnah).
                         Predikat: A ≥ {{ (int) ($ambang['a'] ?? 90) }} · B ≥ {{ (int) ($ambang['b'] ?? 80) }} · C ≥ {{ (int) ($ambang['c'] ?? 70) }} · D &lt; {{ (int) ($ambang['c'] ?? 70) }}.
                     </div>
                 </div>
@@ -339,7 +360,7 @@
                 <div class="t">Kesimpulan</div>
                 <div>{{ $kesimpulan('Adab', $adab) }}</div>
                 <div>{{ $kesimpulan('Keasramaan', $asrama) }}</div>
-                <div>{{ $kesimpulan('Mutabaah Amalan Sunnah', $mutabaah) }}</div>
+                <div>{{ $kesimpulanPembiasaan($mutabaah) }}</div>
 
                 @php $nota = $catatan[$s->id] ?? null; @endphp
                 <div class="t" style="margin-top:8px;">Catatan Musyrif / Pembina</div>

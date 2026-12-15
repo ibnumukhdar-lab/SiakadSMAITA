@@ -7,7 +7,7 @@
             <th style="width:26px;">No</th>
             <th>Aspek Penilaian</th>
             <th style="width:74px;">Nilai</th>
-            <th style="width:64px;">Predikat</th>
+            <th style="width:88px;">Predikat</th>
         </tr>
     </thead>
     <tbody>
@@ -39,5 +39,9 @@
 </table>
 <p class="skala">
     Nilai 0–100 = rata-rata semua musyrif/musyrifah yang menilai aspek ini.
-    Predikat: A ≥ {{ (int) ($ambang['a'] ?? 90) }} · B ≥ {{ (int) ($ambang['b'] ?? 80) }} · C ≥ {{ (int) ($ambang['c'] ?? 70) }} · D &lt; {{ (int) ($ambang['c'] ?? 70) }}.
+    @if(($data['jenis'] ?? null) === 'mutabaah')
+        Predikat: Istiqomah ≥ {{ (int) ($ambang['a'] ?? 90) }} · Terbiasa ≥ {{ (int) ($ambang['b'] ?? 80) }} · Mulai Sering ≥ {{ (int) ($ambang['c'] ?? 70) }} · Jarang &lt; {{ (int) ($ambang['c'] ?? 70) }}.
+    @else
+        Predikat: A ≥ {{ (int) ($ambang['a'] ?? 90) }} · B ≥ {{ (int) ($ambang['b'] ?? 80) }} · C ≥ {{ (int) ($ambang['c'] ?? 70) }} · D &lt; {{ (int) ($ambang['c'] ?? 70) }}.
+    @endif
 </p>
