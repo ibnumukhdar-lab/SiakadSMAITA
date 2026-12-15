@@ -40,10 +40,10 @@ class PenilaianIsiRaporController extends Controller
         $kamar = $this->kamarDivisi();
         $kamarBinaanIds = $this->kamarSaya()->pluck('id')->all();
 
-        $kriteria = [
-            'adab' => PenilaianKriteria::daftarAktif('adab')->count(),
-            'keasramaan' => PenilaianKriteria::daftarAktif('keasramaan')->count(),
-        ];
+        $kriteria = [];
+        foreach (array_keys(PenilaianKriteria::JENIS) as $jenis) {
+            $kriteria[$jenis] = PenilaianKriteria::daftarAktif($jenis)->count();
+        }
 
         $status = $this->statusPerSiswa($periode);
 
@@ -134,10 +134,10 @@ class PenilaianIsiRaporController extends Controller
         $kamar = $this->kamarSiswa($siswa->id);
         $kamarId = $this->kamarIdSiswa($siswa->id);
 
-        $kriteria = [
-            'adab' => PenilaianKriteria::daftarAktif('adab'),
-            'keasramaan' => PenilaianKriteria::daftarAktif('keasramaan'),
-        ];
+        $kriteria = [];
+        foreach (array_keys(PenilaianKriteria::JENIS) as $jenis) {
+            $kriteria[$jenis] = PenilaianKriteria::daftarAktif($jenis);
+        }
 
         $jawaban = [];
         foreach (array_keys($kriteria) as $jenis) {
@@ -183,12 +183,12 @@ class PenilaianIsiRaporController extends Controller
         $siswa = Siswa::findOrFail($siswaId);
         $this->pastikanSiswaDivisi((int) $siswa->id);
 
-        $kriteria = [
-            'adab' => PenilaianKriteria::daftarAktif('adab'),
-            'keasramaan' => PenilaianKriteria::daftarAktif('keasramaan'),
-        ];
+        $kriteria = [];
+        foreach (array_keys(PenilaianKriteria::JENIS) as $jenis) {
+            $kriteria[$jenis] = PenilaianKriteria::daftarAktif($jenis);
+        }
 
-        if ($kriteria['adab']->isEmpty() && $kriteria['keasramaan']->isEmpty()) {
+        if (collect($kriteria)->every(fn ($daftar) => $daftar->isEmpty())) {
             return redirect()->route('penilaian.master')->with('error', 'Belum ada pertanyaan aktif pada master penilaian.');
         }
 
@@ -223,7 +223,7 @@ class PenilaianIsiRaporController extends Controller
         });
 
         $kamar = $this->kamarSiswa($siswa->id);
-        $pesan = 'Nilai ' . $siswa->nama_lengkap . ($kamar ? ' (kamar ' . $kamar . ')' : '') . ' tersimpan — Adab & Keasramaan sekaligus.';
+        $pesan = 'Nilai ' . $siswa->nama_lengkap . ($kamar ? ' (kamar ' . $kamar . ')' : '') . ' tersimpan — Adab, Keasramaan & Mutabaah sekaligus.';
 
         if ($request->boolean('lanjut') && $request->filled('berikutnya')) {
             return redirect()->route('penilaian.isi.form', $request->input('berikutnya'))->with('success', $pesan . ' Lanjut ke anak berikutnya.');
@@ -309,10 +309,12 @@ class PenilaianIsiRaporController extends Controller
             return [];
         }
 
-        $jumlah = [
-            'adab' => PenilaianKriteria::daftarAktif('adab')->count(),
-            'keasramaan' => PenilaianKriteria::daftarAktif('keasramaan')->count(),
-        ];
+        $jumlah = [];
+        foreach (array_keys(PenilaianKriteria::JENIS) as $jenis) {
+            $jumlah[$jenis] = PenilaianKriteria::daftarAktif($jenis)->count();
+        }
+
+        $jenisWajib = array_keys(array_filter($jumlah, fn ($n) => $n > 0));
 
         $sesiIds = PenilaianSesi::where('periode_id', $periode->id)
             ->where('penilai_id', Auth::id())
@@ -346,7 +348,14 @@ class PenilaianIsiRaporController extends Controller
         }
 
         foreach ($status as $sid => $d) {
-            $status[$sid]['lengkap'] = ($d['adab'] ?? false) && ($d['keasramaan'] ?? false);
+            $lengkap = $jenisWajib !== [];
+            foreach ($jenisWajib as $jenis) {
+                if (! ($d[$jenis] ?? false)) {
+                    $lengkap = false;
+                    break;
+                }
+            }
+            $status[$sid]['lengkap'] = $lengkap;
         }
 
         return $status;

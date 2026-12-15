@@ -13,7 +13,11 @@ class PenilaianSesi extends Model
 
     protected $casts = ['difinalkan_pada' => 'datetime'];
 
-    public const JENIS = ['adab' => 'Adab', 'keasramaan' => 'Keasramaan'];
+    public const JENIS = [
+        'adab' => 'Adab',
+        'keasramaan' => 'Keasramaan',
+        'mutabaah' => 'Mutabaah Amalan Sunnah',
+    ];
 
     public const PERAN = [
         'musyrif' => 'Musyrif/Musyrifah',

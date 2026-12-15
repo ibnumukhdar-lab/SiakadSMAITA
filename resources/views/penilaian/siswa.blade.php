@@ -30,8 +30,8 @@
                 @forelse($perPeriode as $periodeId => $jenis)
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 mb-2 last:mb-0">
                         <div class="text-[12.5px] font-bold text-slate-700 mb-2">📅 {{ $jenis['adab']['periode'] ?? $jenis['keasramaan']['periode'] ?? '-' }}</div>
-                        <div class="grid grid-cols-2 gap-2">
-                            @foreach(['adab' => '🕌 Adab', 'keasramaan' => '🛏️ Keasramaan'] as $kunci => $label)
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach(['adab' => '🕌 Adab', 'keasramaan' => '🛏️ Keasramaan', 'mutabaah' => '📿 Mutabaah'] as $kunci => $label)
                                 @php $n = $jenis[$kunci] ?? null; @endphp
                                 <div class="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
                                     <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">{{ $label }}</div>
@@ -141,7 +141,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                         <div class="min-w-0">
                             <div class="text-[13.5px] font-bold text-slate-800">
-                                {{ $sesi->jenis === 'adab' ? '🕌' : '🛏️' }} {{ $sesi->label_jenis }} · {{ $sesi->periode->nama ?? '-' }}
+                                {{ ['adab' => '🕌', 'keasramaan' => '🛏️', 'mutabaah' => '📿'][$sesi->jenis] ?? '📝' }} {{ $sesi->label_jenis }} · {{ $sesi->periode->nama ?? '-' }}
                             </div>
                             <div class="text-[11.5px] text-slate-400">
                                 {{ $sesi->penilai->name ?? '-' }} ({{ \App\Models\PenilaianSesi::PERAN[$sesi->penilai_peran] ?? '-' }})

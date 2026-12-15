@@ -57,6 +57,7 @@ class PenilaianRaporController extends Controller
 
         $hasilAdab = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'adab')) : [];
         $hasilAsrama = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'keasramaan')) : [];
+        $hasilMutabaah = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'mutabaah')) : [];
         $musyrifDivisi = $this->musyrifPerDivisi();
 
         $query = Siswa::query()->where('status', 'Aktif');
@@ -87,7 +88,7 @@ class PenilaianRaporController extends Controller
             ->pluck('k.kategori', 'm.student_id')
             ->toArray();
 
-        $baris = $siswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $petaKamar, $musyrifDivisi, $kategoriSiswa) {
+        $baris = $siswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $hasilMutabaah, $petaKamar, $musyrifDivisi, $kategoriSiswa) {
             return [
                 'id' => $s->id,
                 'nama' => $s->nama_lengkap,
@@ -98,6 +99,7 @@ class PenilaianRaporController extends Controller
                 'wajib' => $musyrifDivisi[$kategoriSiswa[$s->id] ?? ''] ?? 0,
                 'adab' => $this->ringkas($hasilAdab[$s->id] ?? []),
                 'keasramaan' => $this->ringkas($hasilAsrama[$s->id] ?? []),
+                'mutabaah' => $this->ringkas($hasilMutabaah[$s->id] ?? []),
             ];
         });
 
@@ -143,6 +145,7 @@ class PenilaianRaporController extends Controller
 
         $hasilAdab = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'adab')) : [];
         $hasilAsrama = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'keasramaan')) : [];
+        $hasilMutabaah = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'mutabaah')) : [];
 
         $anggota = DB::table('asrama_members as m')
             ->join('siswas as s', 's.id', '=', 'm.student_id')
@@ -157,10 +160,11 @@ class PenilaianRaporController extends Controller
         $siswaIds = $anggota->pluck('id')->all();
         $catatan = \App\Models\CatatanRaport::untukAdab($siswaIds, $periodeId);
 
-        $perKamar = $kamarList->map(function ($k) use ($anggota, $hasilAdab, $hasilAsrama, $catatan) {
-            $penghuni = $anggota->where('kamar_id', $k->id)->map(function ($s) use ($hasilAdab, $hasilAsrama, $catatan) {
+        $perKamar = $kamarList->map(function ($k) use ($anggota, $hasilAdab, $hasilAsrama, $hasilMutabaah, $catatan) {
+            $penghuni = $anggota->where('kamar_id', $k->id)->map(function ($s) use ($hasilAdab, $hasilAsrama, $hasilMutabaah, $catatan) {
                 $adab = $this->ringkas($hasilAdab[$s->id] ?? []);
                 $asrama = $this->ringkas($hasilAsrama[$s->id] ?? []);
+                $mutabaah = $this->ringkas($hasilMutabaah[$s->id] ?? []);
 
                 return (object) [
                     'id' => $s->id,
@@ -171,7 +175,9 @@ class PenilaianRaporController extends Controller
                     'adab_predikat' => $adab['predikat'],
                     'asrama' => $asrama['rata'],
                     'asrama_predikat' => $asrama['predikat'],
-                    'dinilai' => $adab['rata'] !== null && $asrama['rata'] !== null,
+                    'mutabaah' => $mutabaah['rata'],
+                    'mutabaah_predikat' => $mutabaah['predikat'],
+                    'dinilai' => $adab['rata'] !== null && $asrama['rata'] !== null && $mutabaah['rata'] !== null,
                     'ada_catatan' => isset($catatan[$s->id]),
                 ];
             })->values();
@@ -239,6 +245,7 @@ class PenilaianRaporController extends Controller
 
         $hasilAdab = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'adab')) : [];
         $hasilAsrama = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'keasramaan')) : [];
+        $hasilMutabaah = $periodeId ? $this->tanpaAdmin(PenilaianSesi::hasilPeriode($periodeId, 'mutabaah')) : [];
 
         $musyrifDivisi = $this->musyrifPerDivisi();
 
@@ -251,7 +258,7 @@ class PenilaianRaporController extends Controller
             ->get()
             ->keyBy('student_id');
 
-        $daftar = $daftarSiswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $petaKamar, $periodeId, $musyrifDivisi) {
+        $daftar = $daftarSiswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $hasilMutabaah, $petaKamar, $periodeId, $musyrifDivisi) {
             $info = $petaKamar[$s->id] ?? null;
 
             return [
@@ -263,6 +270,7 @@ class PenilaianRaporController extends Controller
                 'wajib' => $musyrifDivisi[$info->kategori ?? ''] ?? 0,
                 'adab' => $this->rincian($s->id, $periodeId, 'adab', $hasilAdab[$s->id] ?? []),
                 'keasramaan' => $this->rincian($s->id, $periodeId, 'keasramaan', $hasilAsrama[$s->id] ?? []),
+                'mutabaah' => $this->rincian($s->id, $periodeId, 'mutabaah', $hasilMutabaah[$s->id] ?? []),
             ];
         });
 

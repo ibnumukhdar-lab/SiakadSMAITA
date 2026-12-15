@@ -175,6 +175,7 @@
                     @endcan
 
                     <a href="{{ route('diniyah.rapor') }}" class="{{ $sub }}">Rapor Diniyah</a>
+                    <a href="{{ route('diniyah.ledger') }}" class="{{ $sub }}">Ledger Angkatan</a>
                 </div>
             </details>
         </div>

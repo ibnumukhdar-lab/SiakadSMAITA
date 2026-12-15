@@ -36,7 +36,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapot Adab &amp; Keasramaan</title>
+    <title>Rapot Adab, Keasramaan &amp; Mutabaah Amalan Sunnah</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: "Segoe UI", Tahoma, sans-serif; color: #0f172a; margin: 0; padding: 16px 18px; background: #f1f5f9; }
@@ -79,7 +79,7 @@
         .identitas .v { font-weight: 700; color: #0f172a; }
 
         /* ===== Kartu nilai ===== */
-        .nilai { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .nilai { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
         .kartu { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
         .kartu .label { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #475569; }
         .kartu .angka { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
@@ -205,11 +205,13 @@
             $s = $d['siswa'];
             $adab = $d['adab'];
             $asrama = $d['keasramaan'];
+            $mutabaah = $d['mutabaah'];
             $adaAdab = ($adab['rata'] ?? null) !== null;
             $adaAsrama = ($asrama['rata'] ?? null) !== null;
+            $adaMutabaah = ($mutabaah['rata'] ?? null) !== null;
 
-            // Rata-rata nilai KESELURUHAN rapor = rata-rata semua aspek Adab + Keasramaan yang sudah dinilai.
-            $semuaNilai = collect([$adab['aspek'] ?? [], $asrama['aspek'] ?? []])
+            // Rata-rata nilai KESELURUHAN rapor = rata-rata semua aspek Adab + Keasramaan + Mutabaah yang sudah dinilai.
+            $semuaNilai = collect([$adab['aspek'] ?? [], $asrama['aspek'] ?? [], $mutabaah['aspek'] ?? []])
                 ->flatten(1)
                 ->pluck('nilai')
                 ->filter(fn ($n) => $n !== null)
@@ -221,7 +223,7 @@
 
         <div class="hal">
             <div class="judul">
-                <h2>Rapot Penilaian Adab &amp; Keasramaan</h2>
+                <h2>Rapot Penilaian Karakter Santri</h2>
                 <p>
                     Periode {{ $periode->nama ?? '-' }}
                     @if($tahunAjaran && $tahunAjaran !== ($periode->nama ?? null))
@@ -241,8 +243,9 @@
 
             @include('penilaian.partials._tabel-rapot', ['judul' => 'A. Rincian Penilaian Adab', 'data' => $adab])
             @include('penilaian.partials._tabel-rapot', ['judul' => 'B. Rincian Penilaian Keasramaan', 'data' => $asrama])
+            @include('penilaian.partials._tabel-rapot', ['judul' => 'C. Rincian Penilaian Mutabaah Amalan Sunnah', 'data' => $mutabaah])
 
-            <div class="judul-tabel">C. Rekap Nilai Adab &amp; Keasramaan</div>
+            <div class="judul-tabel">D. Rekap Nilai Adab, Keasramaan &amp; Mutabaah Amalan Sunnah</div>
             <div class="nilai">
                 <div class="kartu {{ $kelasKartu($adab['predikat'] ?? null) }}">
                     <div class="label">Nilai Adab</div>
@@ -289,13 +292,36 @@
                         <div class="meta">Belum ada penilaian Keasramaan pada periode ini.</div>
                     @endif
                 </div>
+
+                <div class="kartu {{ $kelasKartu($mutabaah['predikat'] ?? null) }}">
+                    <div class="label">Nilai Mutabaah Amalan Sunnah</div>
+                    @if($adaMutabaah)
+                        <div class="angka">{{ number_format($mutabaah['rata'], 2) }} <small>/ 100</small></div>
+                        <div class="meta">
+                            Predikat <span class="predikat">{{ $mutabaah['predikat'] }}</span>
+                            · dinilai {{ count($mutabaah['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} musyrif divisi
+                            @if(! empty($mutabaah['penilai']))
+                                <br>Pengisi: {{ implode(', ', $mutabaah['penilai']) }}
+                            @endif
+                            @if((int) ($d['wajib'] ?? 0) > count($mutabaah['penilai']))
+                                <br><b>⚠️ baru {{ count($mutabaah['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} penilai wajib divisi — nilai belum lengkap</b>
+                            @endif
+                            @if($mutabaah['ada_draft'] ?? false)
+                                <br>⚠️ sesi isi rapor belum ditutup — nilai masih dapat berubah
+                            @endif
+                        </div>
+                    @else
+                        <div class="angka"><span class="kosong">belum dinilai</span></div>
+                        <div class="meta">Belum ada penilaian Mutabaah Amalan Sunnah pada periode ini.</div>
+                    @endif
+                </div>
             </div>
 
             <div class="total">
                 <div>
                     <div class="t">Rata-rata Nilai Keseluruhan</div>
                     <div class="sub">
-                        Dihitung dari {{ $jumlahAspekTerisi }} aspek yang sudah dinilai (Adab + Keasramaan).
+                        Dihitung dari {{ $jumlahAspekTerisi }} aspek yang sudah dinilai (Adab + Keasramaan + Mutabaah Amalan Sunnah).
                         Predikat: A ≥ {{ (int) ($ambang['a'] ?? 90) }} · B ≥ {{ (int) ($ambang['b'] ?? 80) }} · C ≥ {{ (int) ($ambang['c'] ?? 70) }} · D &lt; {{ (int) ($ambang['c'] ?? 70) }}.
                     </div>
                 </div>
@@ -313,6 +339,7 @@
                 <div class="t">Kesimpulan</div>
                 <div>{{ $kesimpulan('Adab', $adab) }}</div>
                 <div>{{ $kesimpulan('Keasramaan', $asrama) }}</div>
+                <div>{{ $kesimpulan('Mutabaah Amalan Sunnah', $mutabaah) }}</div>
 
                 @php $nota = $catatan[$s->id] ?? null; @endphp
                 <div class="t" style="margin-top:8px;">Catatan Musyrif / Pembina</div>

@@ -38,10 +38,10 @@ class PenilaianSesiRaporController extends Controller
         $periode = $periodeList->firstWhere('id', $periodeId);
         $divisi = trim((string) $request->input('divisi', 'semua'));
 
-        $jumlahKriteria = [
-            'adab' => PenilaianKriteria::daftarAktif('adab')->count(),
-            'keasramaan' => PenilaianKriteria::daftarAktif('keasramaan')->count(),
-        ];
+        $jumlahKriteria = [];
+        foreach (array_keys(PenilaianKriteria::JENIS) as $jenis) {
+            $jumlahKriteria[$jenis] = PenilaianKriteria::daftarAktif($jenis)->count();
+        }
 
         $kamar = AsramaKamar::with('musyrif')->where('status', 'aktif')->orderBy('nama_kamar')->get();
 
@@ -99,10 +99,15 @@ class PenilaianSesiRaporController extends Controller
             $dinilaiIds = [];
 
             foreach ($penghuni as $p) {
-                $adab = ($terjawab[$u->id]['adab'][$p->student_id] ?? 0) >= $jumlahKriteria['adab'];
-                $asrama = ($terjawab[$u->id]['keasramaan'][$p->student_id] ?? 0) >= $jumlahKriteria['keasramaan'];
+                $lengkap = true;
+                foreach ($jumlahKriteria as $jenis => $jumlah) {
+                    if ($jumlah > 0 && ($terjawab[$u->id][$jenis][$p->student_id] ?? 0) < $jumlah) {
+                        $lengkap = false;
+                        break;
+                    }
+                }
 
-                if ($adab && $asrama) {
+                if ($lengkap) {
                     $dinilaiIds[] = $p->student_id;
                 }
             }

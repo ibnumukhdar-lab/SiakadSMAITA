@@ -4,7 +4,7 @@
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
                 <div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">✅ Kelengkapan Penilaian Adab &amp; Keasramaan</h3>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">✅ Kelengkapan Penilaian Adab, Keasramaan &amp; Mutabaah</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">Setiap musyrif/musyrifah wajib menilai seluruh santri divisinya — putra menilai putra, putri menilai putri</p>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">

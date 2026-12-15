@@ -378,6 +378,40 @@
                 @endforeach
             </div>
 
+            {{-- ===================== REKAP SANTRI PER RENTANG POIN ===================== --}}
+            <h4 class="text-[14px] font-bold text-slate-800 mb-2 mt-5">Rekap santri berdasarkan poin
+                <span class="font-normal text-[12px] text-slate-500">— dikelompokkan per rentang poin pada periode ini</span>
+            </h4>
+            <div class="space-y-2 mb-3">
+                @foreach($rekap_poin as $r)
+                    <details class="bg-white border border-slate-200 rounded-xl overflow-hidden" {{ $loop->first ? 'open' : '' }}>
+                        <summary class="cursor-pointer select-none px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+                            <span class="font-semibold text-[13.5px] text-slate-800">{{ $r['rentang'] }}</span>
+                            <span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap
+                                {{ $r['minimum'] < 0 ? 'bg-red-50 text-red-700' : ($r['minimum'] >= 70 ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600') }}">
+                                {{ $r['jumlah'] }} santri
+                            </span>
+                        </summary>
+                        @if($r['jumlah'] > 0)
+                            <div class="border-t border-slate-100 px-4 py-2">
+                                <div class="text-[12.5px] divide-y divide-slate-50">
+                                    @foreach($r['siswa'] as $s)
+                                        <div class="py-1.5 flex justify-between gap-2">
+                                            <span class="text-slate-700">{{ $s['nama'] }} <span class="text-slate-400">({{ $s['kelas'] }})</span></span>
+                                            <span class="tabular-nums font-semibold {{ $s['poin'] < 0 ? 'text-red-700' : ($s['poin'] === 0 ? 'text-slate-400' : 'text-teal-700') }}">
+                                                {{ $s['poin'] > 0 ? '+' : '' }}{{ $s['poin'] }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <div class="border-t border-slate-100 px-4 py-2 text-[12.5px] text-slate-500">Belum ada santri pada rentang ini.</div>
+                        @endif
+                    </details>
+                @endforeach
+            </div>
+
             {{-- ===================== KUALITAS DATA ===================== --}}
             <h4 class="text-[14px] font-bold text-slate-800 mb-2 mt-5">Kualitas data
                 <span class="font-normal text-[12px] text-slate-500">— temuan, bukan kesalahan santri</span>

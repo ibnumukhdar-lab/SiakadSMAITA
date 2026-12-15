@@ -47,15 +47,19 @@
                         NISN {{ $siswa->nisn ?: '-' }} · Kelas {{ $siswa->kelas ?: '-' }}@if($kamar) · Kamar {{ $kamar }}@endif
                     </div>
                 </div>
-                @php $sudahLengkap = ($terisiPerJenis['adab'] ?? 0) >= $kriteria['adab']->count() && ($terisiPerJenis['keasramaan'] ?? 0) >= $kriteria['keasramaan']->count() && $kriteria['adab']->count() > 0; @endphp
-                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-bold {{ $sudahLengkap ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
-                    {{ $sudahLengkap ? 'lengkap' : 'belum lengkap' }}
+                @php
+                    $semuaLengkap = collect($kriteria)
+                        ->filter(fn ($daftar) => $daftar->isNotEmpty())
+                        ->every(fn ($daftar, $jenisK) => ($terisiPerJenis[$jenisK] ?? 0) >= $daftar->count());
+                @endphp
+                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-bold {{ $semuaLengkap ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                    {{ $semuaLengkap ? 'lengkap' : 'belum lengkap' }}
                 </span>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 mb-3 text-[12px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
                 <span><strong>Skala 1–5</strong> — 1 Sangat kurang · 2 Kurang · 3 Cukup · 4 Baik · 5 Sangat baik</span>
-                <span class="text-slate-400">{{ $kriteria['adab']->count() + $kriteria['keasramaan']->count() }} pertanyaan</span>
+                <span class="text-slate-400">{{ collect($kriteria)->sum(fn ($daftar) => $daftar->count()) }} pertanyaan</span>
             </div>
 
             @unless($terbuka)
@@ -84,6 +88,14 @@
                     'kriteria' => $kriteria['keasramaan'],
                     'jawaban' => $jawaban['keasramaan'] ?? [],
                     'terisi' => $terisiPerJenis['keasramaan'] ?? 0,
+                ])
+
+                @include('penilaian.partials._kuesioner-jenis', [
+                    'jenis' => 'mutabaah',
+                    'judul' => 'C. Penilaian Mutabaah Amalan Sunnah',
+                    'kriteria' => $kriteria['mutabaah'],
+                    'jawaban' => $jawaban['mutabaah'] ?? [],
+                    'terisi' => $terisiPerJenis['mutabaah'] ?? 0,
                 ])
 
                 {{-- Catatan musyrif untuk rapor --}}

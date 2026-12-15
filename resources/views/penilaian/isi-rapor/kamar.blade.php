@@ -38,7 +38,7 @@
                     <div class="h-2 rounded-full {{ $anggota->count() > 0 && $lengkap >= $anggota->count() ? 'bg-green-500' : 'bg-blue-700' }}"
                          style="width: {{ $anggota->count() > 0 ? (int) round($lengkap / $anggota->count() * 100) : 0 }}%"></div>
                 </div>
-                <p class="text-[11.5px] text-slate-400 mt-2">Dinilai <strong>satu per satu</strong>: pilih nama santri, isi bagian A (Adab) + B (Keasramaan), lalu simpan.</p>
+                <p class="text-[11.5px] text-slate-400 mt-2">Dinilai <strong>satu per satu</strong>: pilih nama santri, isi bagian A (Adab) + B (Keasramaan) + C (Mutabaah Amalan Sunnah), lalu simpan.</p>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">

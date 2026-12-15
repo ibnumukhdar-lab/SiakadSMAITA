@@ -26,6 +26,21 @@ class StatistikStudentRoot
     public const BATAS_CATATAN = 12;
 
     /**
+     * Rentang poin bawaan untuk rekap santri (dari tinggi ke rendah).
+     * Tiap santri masuk RENTANG PERTAMA yang cocok — jadi maksimum satu rentang
+     * boleh tumpang tindih dengan minimum rentang berikutnya (mis. 20–49 lalu 20–1).
+     */
+    public const RENTANG_BAWAAN = [
+        ['rentang' => '100 dan lebih', 'minimum' => 100, 'maksimum' => null],
+        ['rentang' => '70 – 99', 'minimum' => 70, 'maksimum' => 99],
+        ['rentang' => '40 – 69', 'minimum' => 40, 'maksimum' => 69],
+        ['rentang' => '10 – 39', 'minimum' => 10, 'maksimum' => 39],
+        ['rentang' => '1 – 9', 'minimum' => 1, 'maksimum' => 9],
+        ['rentang' => '0 (belum ada poin)', 'minimum' => 0, 'maksimum' => 0],
+        ['rentang' => 'poin minus', 'minimum' => PHP_INT_MIN, 'maksimum' => -1],
+    ];
+
+    /**
      * Susun seluruh statistik untuk satu rentang data.
      *
      * @param  array{dari?:?string, sampai?:?string, kelas?:?string, grup?:?string, siswa_ids?:?array, label?:?string}  $opsi
@@ -85,6 +100,7 @@ class StatistikStudentRoot
             'per_grup' => $this->perGrup($entri),
             'kualitas' => $this->kualitasData($entri, $idsSiswa),
             'siswa' => $this->papanSiswa($entri, $petaSiswa),
+            'rekap_poin' => $this->rekapRentangPoin($entri, $petaSiswa),
         ];
     }
 
@@ -461,5 +477,71 @@ class StatistikStudentRoot
     {
         return DB::table('sr_group_members')->whereIn('group_id', $grupIds ?: ['-'])
             ->whereNull('tanggal_keluar')->pluck('student_id')->all();
+    }
+
+    /**
+     * REKAP SANTRI PER RENTANG POIN (permintaan Fahri 24 Nov 2026).
+     *
+     * Kelompokkan santri sesuai total poinnya — satu rentang = satu baris
+     * {rentang, jumlah, siswa: [{nama, kelas, poin, plus, min}]}.
+     * Rentang dari tinggi ke rendah, tiap santri hanya masuk satu rentang.
+     *
+     * @param  iterable<int, array{rentang:string, minimum:int, maksimum:?int}>  $rentang
+     * @return array<int, array{rentang:string, minimum:int, maksimum:?int, jumlah:int, siswa:array}>
+     */
+    public function rekapRentangPoin($entri, $petaSiswa, ?array $rentang = null): array
+    {
+        $rentang ??= self::RENTANG_BAWAAN;
+
+        // 1. total poin per santri (plus & minus dihitung terpisah untuk kolom rincian)
+        $perSiswa = [];
+        foreach ($entri as $e) {
+            $sid = (int) $e->student_id;
+            $perSiswa[$sid] = $perSiswa[$sid] ?? ['poin' => 0, 'plus' => 0, 'min' => 0];
+            $perSiswa[$sid]['poin'] += (int) $e->poin;
+            if ((int) $e->poin > 0) {
+                $perSiswa[$sid]['plus'] += (int) $e->poin;
+            } elseif ((int) $e->poin < 0) {
+                $perSiswa[$sid]['min'] += (int) $e->poin;
+            }
+        }
+
+        // 2. satu rentang per santri (rentang berurut dari tinggi ke rendah, ambil pertama yang cocok)
+        $hasil = [];
+        foreach ($rentang as $r) {
+            $hasil[] = [
+                'rentang' => $r['rentang'],
+                'minimum' => $r['minimum'],
+                'maksimum' => $r['maksimum'],
+                'jumlah' => 0,
+                'siswa' => [],
+            ];
+        }
+
+        foreach ($petaSiswa as $sid => $s) {
+            $poin = $perSiswa[(int) $sid]['poin'] ?? 0;
+            foreach ($hasil as $i => $r) {
+                $cocok = $poin >= $r['minimum'] && ($r['maksimum'] === null || $poin <= $r['maksimum']);
+                if (! $cocok) {
+                    continue;
+                }
+                $hasil[$i]['jumlah']++;
+                $hasil[$i]['siswa'][] = [
+                    'nama' => $s->nama_lengkap ?? '—',
+                    'kelas' => $s->kelas ?? '—',
+                    'poin' => $poin,
+                    'plus' => $perSiswa[(int) $sid]['plus'] ?? 0,
+                    'min' => $perSiswa[(int) $sid]['min'] ?? 0,
+                ];
+                break;
+            }
+        }
+
+        // 3. nama di dalam rentang diurutkan poin tertinggi dulu
+        foreach ($hasil as $i => $r) {
+            usort($hasil[$i]['siswa'], fn ($a, $b) => $b['poin'] <=> $a['poin']);
+        }
+
+        return $hasil;
     }
 }

@@ -61,6 +61,7 @@ class DiniyahArab
         'tahun'        => ['السنة الدراسية', 'Tahun ajaran'],
         'semester'     => ['الفصل الدراسي', 'Semester'],
         'kehadiran'    => ['سجلّ الحضور والغياب', 'Rekap kehadiran'],
+        'pembinaan'    => ['التنشئة الخاصة', 'Pembinaan khusus'],
         'hadir'        => ['الحضور', 'Hadir'],
         'sakit'        => ['المرض', 'Sakit'],
         'izin'         => ['الإذن', 'Izin'],

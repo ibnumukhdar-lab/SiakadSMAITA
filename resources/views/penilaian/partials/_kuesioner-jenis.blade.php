@@ -1,6 +1,6 @@
 {{--
-    Partial kuesioner SATU bagian (dipakai formulir gabungan Adab + Keasramaan).
-    Butuh: $jenis (adab|keasramaan), $judul, $kriteria (koleksi), $jawaban (array kriteria_id => skor),
+    Partial kuesioner SATU bagian (dipakai formulir gabungan Adab + Keasramaan + Mutabaah).
+    Butuh: $jenis (adab|keasramaan|mutabaah), $judul, $kriteria (koleksi), $jawaban (array kriteria_id => skor),
            $terisi (jumlah pertanyaan yang sudah terisi), $terbuka (bool).
 --}}
 @php

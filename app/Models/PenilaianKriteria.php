@@ -12,7 +12,11 @@ class PenilaianKriteria extends Model
 
     protected $casts = ['aktif' => 'boolean', 'urutan' => 'integer'];
 
-    public const JENIS = ['adab' => 'Adab', 'keasramaan' => 'Keasramaan'];
+    public const JENIS = [
+        'adab' => 'Adab',
+        'keasramaan' => 'Keasramaan',
+        'mutabaah' => 'Mutabaah Amalan Sunnah',
+    ];
 
     public function scopeAktif($query)
     {

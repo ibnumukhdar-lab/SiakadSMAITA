@@ -221,7 +221,7 @@ class RekamJejak
         foreach ($periode as $per) {
             $perJenis = [];
 
-            foreach (['adab' => 'Adab', 'keasramaan' => 'Keasramaan'] as $jenis => $label) {
+            foreach (['adab' => 'Adab', 'keasramaan' => 'Keasramaan', 'mutabaah' => 'Mutabaah Amalan Sunnah'] as $jenis => $label) {
                 $aspek = DB::table('penilaian_jawaban as j')
                     ->join('penilaian_kriteria as k', 'k.id', '=', 'j.kriteria_id')
                     ->join('penilaian_sesi as s', 's.id', '=', 'j.sesi_id')

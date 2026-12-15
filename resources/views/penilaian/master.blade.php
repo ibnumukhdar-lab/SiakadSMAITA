@@ -46,10 +46,14 @@
             {{-- ===================== PERTANYAAN ===================== --}}
             <div x-show="tab === 'pertanyaan'" x-cloak>
                 @foreach(\App\Models\PenilaianKriteria::JENIS as $jenis => $labelJenis)
+                    @php
+                        $ikonJenis = ['adab' => '🕌', 'keasramaan' => '🛏️', 'mutabaah' => '📿'][$jenis] ?? '📝';
+                        $hurufJenis = ['adab' => 'A', 'keasramaan' => 'B', 'mutabaah' => 'C'][$jenis] ?? '';
+                    @endphp
                     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-3">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <h4 class="text-[14px] font-bold text-slate-800">
-                                {{ $jenis === 'adab' ? '🕌' : '🛏️' }} Pertanyaan {{ $labelJenis }}
+                                {{ $ikonJenis }} {{ $hurufJenis }}. Pertanyaan {{ $labelJenis }}
                             </h4>
                             <span class="text-[11.5px] text-slate-400">{{ ($kriteria[$jenis] ?? collect())->where('aktif', true)->count() }} aktif</span>
                         </div>

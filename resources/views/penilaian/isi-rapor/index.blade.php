@@ -5,9 +5,9 @@
             {{-- ===== KEPALA ===== --}}
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
                 <div class="min-w-0">
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">📋 Isi Rapor Adab &amp; Keasramaan</h3>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">📋 Isi Rapor Adab, Keasramaan &amp; Mutabaah</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">
-                        Satu santri diisi <strong>satu kali</strong> — bagian A (Adab) dan B (Keasramaan) dalam satu formulir.
+                        Satu santri diisi <strong>satu kali</strong> — bagian A (Adab), B (Keasramaan), dan C (Mutabaah Amalan Sunnah) dalam satu formulir.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -57,7 +57,7 @@
                 </div>
             @endif
 
-            @if($jumlahKriteria['adab'] === 0 && $jumlahKriteria['keasramaan'] === 0)
+            @if(collect($jumlahKriteria)->sum() === 0)
                 <div class="bg-amber-50 border border-amber-300 text-amber-900 p-3.5 mb-3 rounded-xl text-[13px] leading-relaxed">
                     ⚠️ Belum ada pertanyaan aktif. Minta admin menambahkannya di
                     <a href="{{ route('penilaian.master') }}" class="font-bold underline">Pertanyaan &amp; Ambang</a>.
@@ -83,9 +83,9 @@
                 <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden mt-2.5">
                     <div class="h-2 rounded-full {{ $totalTarget > 0 && $totalLengkap >= $totalTarget ? 'bg-green-500' : 'bg-blue-900' }}" style="width: {{ $persenSaya }}%"></div>
                 </div>
-                @if($jumlahKriteria['adab'] > 0 || $jumlahKriteria['keasramaan'] > 0)
+                @if(collect($jumlahKriteria)->sum() > 0)
                     <div class="text-[11.5px] text-slate-400 mt-2">
-                        Tiap santri: {{ $jumlahKriteria['adab'] }} pertanyaan Adab + {{ $jumlahKriteria['keasramaan'] }} pertanyaan Keasramaan (skala 1–5).
+                        Tiap santri: {{ $jumlahKriteria['adab'] }} pertanyaan Adab + {{ $jumlahKriteria['keasramaan'] }} pertanyaan Keasramaan + {{ $jumlahKriteria['mutabaah'] ?? 0 }} pertanyaan Mutabaah Amalan Sunnah (skala 1–5).
                     </div>
                 @endif
             </div>

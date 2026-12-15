@@ -4,7 +4,7 @@
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
                 <div class="min-w-0">
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">🖨️ Cetak Rapor Adab &amp; Keasramaan</h3>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">🖨️ Cetak Rapor Adab, Keasramaan &amp; Mutabaah</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">
                         Satu santri = satu halaman A4. Cetak sekaligus satu kamar, atau satu santri saja.
                     </p>
@@ -80,6 +80,7 @@
                                     Kelas {{ $s->kelas ?: '-' }}
                                     @if($s->adab !== null) · Adab {{ $s->adab }} ({{ $s->adab_predikat }}) @else · Adab - @endif
                                     @if($s->asrama !== null) · Keasramaan {{ $s->asrama }} ({{ $s->asrama_predikat }}) @else · Keasramaan - @endif
+                                    @if($s->mutabaah !== null) · Mutabaah {{ $s->mutabaah }} ({{ $s->mutabaah_predikat }}) @else · Mutabaah - @endif
                                     @if($s->ada_catatan) · catatan terisi @endif
                                 </div>
                             </div>

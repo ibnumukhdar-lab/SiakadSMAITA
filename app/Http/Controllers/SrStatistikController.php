@@ -114,6 +114,20 @@ class SrStatistikController extends Controller
             foreach ($d['per_grup'] as $g) {
                 fputcsv($f, [$g['grup'], $g['anggota'], $g['entri'], $g['poin']]);
             }
+            fputcsv($f, []);
+
+            fputcsv($f, ['REKAP SANTRI PER RENTANG POIN']);
+            fputcsv($f, ['Rentang', 'Jumlah santri', 'Nama', 'Kelas', 'Total poin', 'Poin plus', 'Poin minus']);
+            foreach ($d['rekap_poin'] as $r) {
+                if ($r['jumlah'] === 0) {
+                    fputcsv($f, [$r['rentang'], 0]);
+                    continue;
+                }
+                foreach ($r['siswa'] as $i => $s) {
+                    fputcsv($f, [$i === 0 ? $r['rentang'] : '', $i === 0 ? $r['jumlah'] : '',
+                        $s['nama'], $s['kelas'], $s['poin'], $s['plus'], $s['min']]);
+                }
+            }
 
             rewind($f);
             $isi = stream_get_contents($f);

@@ -37,9 +37,10 @@ class PenilaianRekapController extends Controller
             'siswa' => $baris->count(),
             'adab_terisi' => $baris->filter(fn ($r) => $r['adab']['rata'] !== null)->count(),
             'asrama_terisi' => $baris->filter(fn ($r) => $r['keasramaan']['rata'] !== null)->count(),
+            'mutabaah_terisi' => $baris->filter(fn ($r) => $r['mutabaah']['rata'] !== null)->count(),
             'predikat' => collect(['A', 'B', 'C', 'D'])->mapWithKeys(function ($p) use ($baris) {
                 return [$p => $baris->filter(function ($r) use ($p) {
-                    return $r['adab']['predikat'] === $p || $r['keasramaan']['predikat'] === $p;
+                    return $r['adab']['predikat'] === $p || $r['keasramaan']['predikat'] === $p || $r['mutabaah']['predikat'] === $p;
                 })->count()];
             })->toArray(),
         ];
@@ -87,6 +88,7 @@ class PenilaianRekapController extends Controller
                 'NISN', 'Nama Siswa', 'Kelas', 'Kamar',
                 'Adab (%)', 'Predikat Adab', 'Dinilai oleh (Adab)',
                 'Keasramaan (%)', 'Predikat Keasramaan', 'Dinilai oleh (Keasramaan)',
+                'Mutabaah Amalan Sunnah (%)', 'Predikat Mutabaah Amalan Sunnah', 'Dinilai oleh (Mutabaah Amalan Sunnah)',
             ]);
 
             foreach ($baris as $r) {
@@ -101,6 +103,9 @@ class PenilaianRekapController extends Controller
                     $r['keasramaan']['rata'] ?? '',
                     $r['keasramaan']['predikat'] ?? '',
                     implode(' | ', $r['keasramaan']['pengisi'] ?? []),
+                    $r['mutabaah']['rata'] ?? '',
+                    $r['mutabaah']['predikat'] ?? '',
+                    implode(' | ', $r['mutabaah']['pengisi'] ?? []),
                 ]);
             }
 
@@ -149,7 +154,7 @@ class PenilaianRekapController extends Controller
         // Nilai akhir per periode (rata-rata seluruh penilai)
         $perPeriode = [];
         foreach ($sesi->groupBy('periode_id') as $periodeId => $kumpulan) {
-            foreach (['adab', 'keasramaan'] as $jenis) {
+            foreach (array_keys(PenilaianSesi::JENIS) as $jenis) {
                 $milikJenis = $kumpulan->where('jenis', $jenis);
                 if ($milikJenis->isEmpty()) {
                     continue;
@@ -214,11 +219,12 @@ class PenilaianRekapController extends Controller
         ]);
     }
 
-    /** Baris rekap: satu baris per siswa dengan nilai adab (rata 2 penilai) & keasramaan. */
+    /** Baris rekap: satu baris per siswa dengan nilai adab (rata 2 penilai), keasramaan & mutabaah. */
     private function susunBaris(int $periodeId, array $filter)
     {
         $hasilAdab = $periodeId ? PenilaianSesi::hasilPeriode($periodeId, 'adab') : [];
         $hasilAsrama = $periodeId ? PenilaianSesi::hasilPeriode($periodeId, 'keasramaan') : [];
+        $hasilMutabaah = $periodeId ? PenilaianSesi::hasilPeriode($periodeId, 'mutabaah') : [];
 
         $query = Siswa::query()->where('status', 'Aktif');
 
@@ -244,7 +250,7 @@ class PenilaianRekapController extends Controller
                 ->toArray();
         }
 
-        return $siswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $petaKamar) {
+        return $siswa->map(function ($s) use ($hasilAdab, $hasilAsrama, $hasilMutabaah, $petaKamar) {
             return [
                 'id' => $s->id,
                 'nisn' => $s->nisn,
@@ -253,6 +259,7 @@ class PenilaianRekapController extends Controller
                 'kamar' => $petaKamar[$s->id] ?? null,
                 'adab' => $this->ringkasJenis($hasilAdab[$s->id] ?? []),
                 'keasramaan' => $this->ringkasJenis($hasilAsrama[$s->id] ?? []),
+                'mutabaah' => $this->ringkasJenis($hasilMutabaah[$s->id] ?? []),
             ];
         });
     }

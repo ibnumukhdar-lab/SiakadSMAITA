@@ -7,7 +7,7 @@
                 <div>
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">📊 Rekap Penilaian Karakter</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">
-                        Nilai adab &amp; keasramaan per siswa (dinilai musyrif/musyrifah) · predikat A ≥ {{ $ambang['a'] }}, B ≥ {{ $ambang['b'] }}, C ≥ {{ $ambang['c'] }}, D &lt; {{ $ambang['c'] }}
+                        Nilai adab, keasramaan &amp; mutabaah amalan sunnah per siswa (dinilai musyrif/musyrifah) · predikat A ≥ {{ $ambang['a'] }}, B ≥ {{ $ambang['b'] }}, C ≥ {{ $ambang['c'] }}, D &lt; {{ $ambang['c'] }}
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@
             </form>
 
             {{-- ===== RINGKASAN ===== --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3">
                     <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Siswa aktif</div>
                     <div class="text-xl font-extrabold text-slate-900 mt-0.5">{{ $ringkasan['siswa'] }}</div>
@@ -67,6 +67,10 @@
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3">
                     <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Sudah dinilai keasramaan</div>
                     <div class="text-xl font-extrabold text-slate-900 mt-0.5">{{ $ringkasan['asrama_terisi'] }}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3">
+                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Sudah dinilai mutabaah</div>
+                    <div class="text-xl font-extrabold text-slate-900 mt-0.5">{{ $ringkasan['mutabaah_terisi'] }}</div>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3">
                     <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sebaran predikat</div>
@@ -88,7 +92,7 @@
                         @foreach($sesiPeriode as $jenis => $kumpulan)
                             @foreach($kumpulan as $s)
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
-                                    {{ $jenis === 'adab' ? '🕌' : '🛏️' }} {{ $s->penilai->name ?? '-' }}
+                                    {{ ['adab' => '🕌', 'keasramaan' => '🛏️', 'mutabaah' => '📿'][$jenis] ?? '📝' }} {{ $s->penilai->name ?? '-' }}
                                     <span class="font-bold {{ $s->status === 'final' ? 'text-green-600' : 'text-amber-600' }}">{{ $s->status === 'final' ? 'final' : 'draft' }}</span>
                                 </span>
                             @endforeach
@@ -111,6 +115,7 @@
                                 <th class="px-3 py-2.5">Kelas</th>
                                 <th class="px-3 py-2.5 text-center">Adab</th>
                                 <th class="px-3 py-2.5 text-center">Keasramaan</th>
+                                <th class="px-3 py-2.5 text-center">Mutabaah</th>
                                 <th class="px-3 py-2.5"></th>
                             </tr>
                         </thead>
@@ -130,6 +135,9 @@
                                     </td>
                                     <td class="px-3 py-2.5 text-center">
                                         @include('penilaian.partials._nilai-akhir', ['nilai' => $r['keasramaan']])
+                                    </td>
+                                    <td class="px-3 py-2.5 text-center">
+                                        @include('penilaian.partials._nilai-akhir', ['nilai' => $r['mutabaah']])
                                     </td>
                                     <td class="px-3 py-2.5 text-right">
                                         <div class="flex items-center justify-end gap-1.5">
@@ -161,7 +169,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 mt-2.5">
+                            <div class="grid grid-cols-3 gap-2 mt-2.5">
                                 <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2">
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🕌 Adab</div>
                                     @include('penilaian.partials._nilai-akhir', ['nilai' => $r['adab'], 'ringkas' => true])
@@ -169,6 +177,10 @@
                                 <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2">
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🛏️ Keasramaan</div>
                                     @include('penilaian.partials._nilai-akhir', ['nilai' => $r['keasramaan'], 'ringkas' => true])
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">📿 Mutabaah</div>
+                                    @include('penilaian.partials._nilai-akhir', ['nilai' => $r['mutabaah'], 'ringkas' => true])
                                 </div>
                             </div>
                         </div>

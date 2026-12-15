@@ -7,7 +7,7 @@
                 <div class="min-w-0">
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">🗂️ Sesi &amp; Progres Rapor</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">
-                        Buka / tutup sesi isi rapor Adab &amp; Keasramaan untuk seluruh musyrif, lalu pantau siapa yang belum selesai.
+                        Buka / tutup sesi isi rapor Adab, Keasramaan &amp; Mutabaah untuk seluruh musyrif, lalu pantau siapa yang belum selesai.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@
                             </div>
                             <div class="text-[12.5px] text-slate-500 mt-1">
                                 {{ $periode->tahun_ajaran ? 'TA ' . $periode->tahun_ajaran . ' · ' : '' }}
-                                {{ $jumlahKriteria['adab'] }} pertanyaan Adab + {{ $jumlahKriteria['keasramaan'] }} pertanyaan Keasramaan
+                                {{ $jumlahKriteria['adab'] }} pertanyaan Adab + {{ $jumlahKriteria['keasramaan'] }} pertanyaan Keasramaan + {{ $jumlahKriteria['mutabaah'] ?? 0 }} pertanyaan Mutabaah Amalan Sunnah
                                 · {{ $kamarTotal }} kamar · {{ (int) ($penghuniDivisi['putra'] ?? 0) }} santri putra / {{ (int) ($penghuniDivisi['putri'] ?? 0) }} santri putri
                             </div>
                             <div class="text-[11.5px] text-slate-400 mt-1">

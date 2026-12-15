@@ -4,7 +4,7 @@
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
                 <div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">🖨️ Rapot Penilaian Adab &amp; Keasramaan</h3>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">🖨️ Rapot Penilaian Adab, Keasramaan &amp; Mutabaah</h3>
                     <p class="text-[13px] text-slate-500 mt-0.5">Cetak rapot per anak atau sekaligus satu kamar (satu halaman per santri)</p>
                 </div>
                 <a href="{{ route('penilaian.rekap', ['periode' => $periodeId]) }}"
@@ -83,6 +83,10 @@
                             <span class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-bold {{ $b['keasramaan']['rata'] !== null ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
                                 Asrama {{ $b['keasramaan']['rata'] !== null ? $b['keasramaan']['rata'] . ' (' . $b['keasramaan']['predikat'] . ')' : '-' }}
                                 <span class="text-slate-400 font-normal">{{ count($b['keasramaan']['penilai']) }}/{{ $b['wajib'] }}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-bold {{ $b['mutabaah']['rata'] !== null ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
+                                Mutabaah {{ $b['mutabaah']['rata'] !== null ? $b['mutabaah']['rata'] . ' (' . $b['mutabaah']['predikat'] . ')' : '-' }}
+                                <span class="text-slate-400 font-normal">{{ count($b['mutabaah']['penilai']) }}/{{ $b['wajib'] }}</span>
                             </span>
                         </div>
 
