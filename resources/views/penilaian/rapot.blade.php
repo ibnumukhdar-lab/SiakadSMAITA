@@ -119,6 +119,8 @@
         .judul-tabel { font-size: 11.5px; font-weight: 800; margin: 10px 0 4px; color: #1e3a8a; }
         .bar-skor { height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 3px; }
         .bar-skor span { display: block; height: 4px; border-radius: 999px; background: #1e3a8a; }
+        tr.baris-info td { font-size: 9.5px; color: #64748b; padding: 2px 6px; line-height: 1.35; }
+        tr.baris-info .peringatan { color: #b45309; font-weight: 600; }
         .kosong { color: #94a3b8; font-style: italic; }
         tr { break-inside: avoid; page-break-inside: avoid; }
         .skala { font-size: 10px; color: #64748b; margin: 4px 0 0; }
@@ -149,10 +151,10 @@
             .kop .inisial { width: 42px; height: 42px; font-size: 18px; border-radius: 8px; }
             .kop h1 { font-size: 15px; }
             .kop p { font-size: 10px; }
-            .judul { margin: 0 0 8px; padding: 8px 0 7px; }
+            .judul { margin: 0 0 6px; padding: 6px 0 5px; }
             .judul h2 { font-size: 13px; }
             .judul p { font-size: 10.5px; }
-            .identitas { font-size: 10.5px; padding: 5px 10px; gap: 1px 16px; }
+            .identitas { font-size: 10.5px; padding: 4px 10px; gap: 1px 16px; }
             .nilai { margin: 6px 0; gap: 8px; }
             .kartu { padding: 6px 10px; }
             .kartu .label { font-size: 10px; }
@@ -160,25 +162,26 @@
             .kartu .meta { font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
             .predikat { width: 24px; height: 24px; font-size: 12.5px; }
             .predikat.kata { width: auto; padding: 0 6px; font-size: 10px; }
-            .judul-tabel { font-size: 10.5px; margin: 6px 0 3px; }
-            table { font-size: 9.5px; margin-bottom: 3px; }
-            th, td { padding: 1.5px 5px; }
+            .judul-tabel { font-size: 10.5px; margin: 4px 0 2px; }
+            table { font-size: 9.5px; margin-bottom: 2px; }
+            th, td { padding: 0.7px 5px; }
             th { font-size: 9px; }
             .bar-skor { height: 3px; margin-top: 2px; }
             .bar-skor span { height: 3px; }
-            .skala { font-size: 8.5px; margin-top: 2px; }
-            .total { padding: 6px 11px; margin-top: 6px; border-width: 1.5px; }
+            tr.baris-info td { font-size: 8.5px; padding: 1px 5px; line-height: 1.3; }
+            .skala { font-size: 8px; margin-top: 1px; }
+            .total { padding: 4px 10px; margin-top: 4px; border-width: 1.5px; }
             .total .t { font-size: 11px; }
-            .total .sub { font-size: 9.5px; }
+            .total .sub { font-size: 9px; }
             .total .angka-total { font-size: 20px; }
             .total .predikat-besar { width: 28px; height: 28px; font-size: 15px; }
-            .catatan { padding: 6px 10px; margin-top: 6px; font-size: 9.8px; line-height: 1.45; }
+            .catatan { padding: 4px 9px; margin-top: 4px; font-size: 9.5px; line-height: 1.4; }
             .catatan .t { font-size: 9.5px; }
-            .garis { height: 11px; }
-            .ttd { margin-top: 8px; font-size: 10px; }
-            .ttd .ruang { height: 30px; }
+            .garis { height: 8px; }
+            .ttd { margin-top: 4px; font-size: 10px; }
+            .ttd .ruang { height: 24px; }
             .ttd .nipa { font-size: 9px; margin-top: 1px; }
-            .kaki { margin-top: 6px; font-size: 9px; padding-top: 4px; }
+            .kaki { margin-top: 4px; font-size: 9px; padding-top: 4px; }
         }
 
         @media (max-width: 700px) {
@@ -262,81 +265,9 @@
                 <div class="baris"><span class="k">Status</span><span class="v">{{ $s->status }}</span></div>
             </div>
 
-            @include('penilaian.partials._tabel-rapot', ['judul' => 'A. Rincian Penilaian Adab', 'data' => $adab])
-            @include('penilaian.partials._tabel-rapot', ['judul' => 'B. Rincian Penilaian Keasramaan', 'data' => $asrama])
-            @include('penilaian.partials._tabel-rapot', ['judul' => 'C. Rincian Penilaian Pembiasaan Amalan Sunnah', 'data' => $mutabaah])
-
-            <div class="judul-tabel">D. Rekap Nilai Adab, Keasramaan &amp; Pembiasaan Amalan Sunnah</div>
-            <div class="nilai">
-                <div class="kartu {{ $kelasKartu($adab['predikat'] ?? null) }}">
-                    <div class="label">Nilai Adab</div>
-                    @if($adaAdab)
-                        <div class="angka">{{ number_format($adab['rata'], 2) }} <small>/ 100</small></div>
-                        <div class="meta">
-                            Predikat <span class="predikat">{{ $adab['predikat'] }}</span>
-                            · dinilai {{ count($adab['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} musyrif divisi
-                            @if(! empty($adab['penilai']))
-                                <br>Pengisi: {{ implode(', ', $adab['penilai']) }}
-                            @endif
-                            @if((int) ($d['wajib'] ?? 0) > count($adab['penilai']))
-                                <br><b>⚠️ baru {{ count($adab['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} penilai wajib divisi — nilai belum lengkap</b>
-                            @endif
-                            @if($adab['ada_draft'] ?? false)
-                                <br>⚠️ sesi isi rapor belum ditutup — nilai masih dapat berubah
-                            @endif
-                        </div>
-                    @else
-                        <div class="angka"><span class="kosong">belum dinilai</span></div>
-                        <div class="meta">Belum ada penilaian Adab pada periode ini.</div>
-                    @endif
-                </div>
-
-                <div class="kartu {{ $kelasKartu($asrama['predikat'] ?? null) }}">
-                    <div class="label">Nilai Keasramaan</div>
-                    @if($adaAsrama)
-                        <div class="angka">{{ number_format($asrama['rata'], 2) }} <small>/ 100</small></div>
-                        <div class="meta">
-                            Predikat <span class="predikat">{{ $asrama['predikat'] }}</span>
-                            · dinilai {{ count($asrama['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} musyrif divisi
-                            @if(! empty($asrama['penilai']))
-                                <br>Pengisi: {{ implode(', ', $asrama['penilai']) }}
-                            @endif
-                            @if((int) ($d['wajib'] ?? 0) > count($asrama['penilai']))
-                                <br><b>⚠️ baru {{ count($asrama['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} penilai wajib divisi — nilai belum lengkap</b>
-                            @endif
-                            @if($asrama['ada_draft'] ?? false)
-                                <br>⚠️ sesi isi rapor belum ditutup — nilai masih dapat berubah
-                            @endif
-                        </div>
-                    @else
-                        <div class="angka"><span class="kosong">belum dinilai</span></div>
-                        <div class="meta">Belum ada penilaian Keasramaan pada periode ini.</div>
-                    @endif
-                </div>
-
-                <div class="kartu {{ $kelasKartu($mutabaah['predikat'] ?? null) }}">
-                    <div class="label">Nilai Pembiasaan Amalan Sunnah</div>
-                    @if($adaMutabaah)
-                        <div class="angka">{{ number_format($mutabaah['rata'], 2) }} <small>/ 100</small></div>
-                        <div class="meta">
-                            Predikat <span class="predikat kata">{{ $mutabaah['predikat'] }}</span>
-                            · dinilai {{ count($mutabaah['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} musyrif divisi
-                            @if(! empty($mutabaah['penilai']))
-                                <br>Pengisi: {{ implode(', ', $mutabaah['penilai']) }}
-                            @endif
-                            @if((int) ($d['wajib'] ?? 0) > count($mutabaah['penilai']))
-                                <br><b>⚠️ baru {{ count($mutabaah['penilai']) }} dari {{ (int) ($d['wajib'] ?? 0) }} penilai wajib divisi — nilai belum lengkap</b>
-                            @endif
-                            @if($mutabaah['ada_draft'] ?? false)
-                                <br>⚠️ sesi isi rapor belum ditutup — nilai masih dapat berubah
-                            @endif
-                        </div>
-                    @else
-                        <div class="angka"><span class="kosong">belum dinilai</span></div>
-                        <div class="meta">Belum ada penilaian Pembiasaan Amalan Sunnah pada periode ini.</div>
-                    @endif
-                </div>
-            </div>
+            @include('penilaian.partials._tabel-rapot', ['judul' => 'A. Rincian Penilaian Adab', 'data' => $adab, 'wajib' => $d['wajib'] ?? 0])
+            @include('penilaian.partials._tabel-rapot', ['judul' => 'B. Rincian Penilaian Keasramaan', 'data' => $asrama, 'wajib' => $d['wajib'] ?? 0])
+            @include('penilaian.partials._tabel-rapot', ['judul' => 'C. Rincian Penilaian Pembiasaan Amalan Sunnah', 'data' => $mutabaah, 'wajib' => $d['wajib'] ?? 0])
 
             <div class="total">
                 <div>

@@ -35,6 +35,22 @@
                 <td class="c"><strong>{{ $data['predikat_aspek'] }}</strong></td>
             </tr>
         @endif
+        <tr class="baris-info">
+            <td colspan="4">
+                @if(($data['rata'] ?? null) !== null)
+                    Dinilai {{ count($data['penilai']) }} dari {{ (int) ($wajib ?? 0) }} musyrif
+                    @if(! empty($data['penilai'])) · Pengisi: {{ implode(', ', $data['penilai']) }} @endif
+                    @if((int) ($wajib ?? 0) > count($data['penilai']))
+                        <span class="peringatan">⚠️ baru {{ count($data['penilai']) }}/{{ (int) ($wajib ?? 0) }} penilai</span>
+                    @endif
+                    @if($data['ada_draft'] ?? false)
+                        <span class="peringatan">⚠️ sesi belum ditutup</span>
+                    @endif
+                @else
+                    <span class="kosong">Belum dinilai — belum ada penilaian {{ $data['label_jenis'] ?? '' }} pada periode ini.</span>
+                @endif
+            </td>
+        </tr>
     </tbody>
 </table>
 <p class="skala">
