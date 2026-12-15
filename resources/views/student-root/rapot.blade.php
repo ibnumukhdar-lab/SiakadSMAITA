@@ -110,41 +110,46 @@
             /* F4 / Folio = 215 × 330 mm (revisi 14 Des 2026) */
             @page { size: 215mm 330mm; margin: 9mm 10mm; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .judul { padding: 5px 0 4px; margin-bottom: 7px; }
-            .judul h2 { font-size: 13.5px; }
-            .judul p { font-size: 10px; }
-            .identitas { font-size: 10px; padding: 5px 9px; gap: 1px 14px; grid-template-columns: 1fr 1fr 1fr; }
-            .identitas .k { min-width: 78px; }
-            .judul-bagian { font-size: 10.5px; margin: 6px 0 3px; }
-            .baris-kartu { gap: 7px; }
-            .kartu { padding: 6px 10px; }
-            .kartu .label { font-size: 9px; }
-            .kartu .angka { font-size: 17px; }
-            .kartu .angka small { font-size: 9.5px; }
-            .kartu .keterangan { font-size: 9.5px; }
-            .rekap .kanan { font-size: 16px; }
-            table { font-size: 9.5px; line-height: 1.3; }
-            th, td { padding: 2px 5px; }
-            th { font-size: 8px; line-height: 1.15; }
-            .sub { font-size: 8px; margin-top: 0; }
-            .angka-nilai { font-size: 11px; }
-            .tren { margin-bottom: 2px; font-size: 9.5px; gap: 6px; }
-            .tren .bl { width: 54px; }
-            .tren .bar { height: 7px; }
-            .tren .bar .p, .tren .bar .m { height: 7px; }
-            .keterangan-bagian { font-size: 8.5px; margin-top: 3px; }
-            .catatan { padding: 5px 9px; margin-top: 5px; font-size: 9.5px; line-height: 1.45; }
-            .catatan .t { font-size: 9px; margin-bottom: 2px; }
-            .garis { height: 7px; }
-            .ttd { margin-top: 16px; font-size: 10px; }
+            .judul { padding: 6px 0 5px; margin-bottom: 8px; }
+            .judul h2 { font-size: 17px; }
+            .judul p { font-size: 11.5px; }
+            .identitas { font-size: 12px; padding: 7px 11px; gap: 2px 16px; grid-template-columns: 1fr 1fr 1fr; }
+            .identitas .k { min-width: 92px; }
+            .judul-bagian { font-size: 13px; margin: 9px 0 5px; }
+            .baris-kartu { gap: 8px; }
+            .baris-kartu.tiga { grid-template-columns: repeat(3, 1fr); }
+            .baris-kartu.dua { grid-template-columns: repeat(2, 1fr); }
+            .kartu { padding: 8px 12px; }
+            .kartu .label { font-size: 10.5px; }
+            .kartu .angka { font-size: 22px; }
+            .kartu .angka small { font-size: 11px; }
+            .kartu .keterangan { font-size: 11px; }
+            .rekap .kanan { font-size: 20px; }
+            .rekap .kanan small { font-size: 12px; }
+            table { font-size: 11.5px; line-height: 1.35; }
+            th, td { padding: 4px 6px; }
+            th { font-size: 9.5px; line-height: 1.2; }
+            .sub { font-size: 9.5px; margin-top: 1px; }
+            .angka-nilai { font-size: 13px; }
+            .tren { margin-bottom: 3px; font-size: 10.5px; gap: 7px; }
+            .tren .bl { width: 64px; }
+            .tren .bar { height: 8px; }
+            .tren .bar .p, .tren .bar .m { height: 8px; }
+            .keterangan-bagian { font-size: 10px; margin-top: 4px; }
+            .catatan { padding: 7px 11px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; }
+            .catatan .t { font-size: 10px; margin-bottom: 3px; }
+            .garis { height: 12px; }
+            .ttd { margin-top: 18px; font-size: 12px; }
             /* Ruang tanda tangan dilegakan untuk kertas F4 (revisi 14 Des 2026) */
-            .ttd .ruang { height: 58px; }
+            .ttd .ruang { height: 62px; }
             .ttd .nama { padding-top: 6px; }
-            .ttd .nipa { font-size: 9px; margin-top: 4px; }
-            .kaki { margin-top: 10px; font-size: 9px; padding-top: 5px; }
+            .ttd .nipa { font-size: 10px; margin-top: 4px; }
+            .kaki { margin-top: 11px; font-size: 10px; padding-top: 6px; }
         }
 
-        @media (max-width: 760px) {
+        /* Aturan HP HANYA untuk layar — jangan sampai ikut aktif saat dicetak
+           (lebar halaman cetak F4 ±737px < 760px membuat kartu A menumpuk ke bawah). */
+        @media screen and (max-width: 760px) {
             .hal { padding: 16px; }
             .identitas, .baris-kartu.tiga, .baris-kartu.dua { grid-template-columns: 1fr; }
         }
@@ -352,7 +357,7 @@
                 <div class="t" style="margin-top: 9px;">Catatan Mentor</div>
                 @if($nota)
                     <div style="white-space: pre-line;">{{ $nota->isi }}</div>
-                    <div style="color:#64748b; font-size:9.5px; margin-top:2px;">— {{ $nota->penulis->name ?? 'Mentor' }}@if($nota->penulis && $nota->penulis->nipa) · NIPA: {{ $nota->penulis->nipa_tampil }}@endif</div>
+                    <div style="color:#64748b; font-size:10px; margin-top:2px;">— {{ $nota->penulis->name ?? 'Mentor' }}@if($nota->penulis && $nota->penulis->nipa) · NIPA: {{ $nota->penulis->nipa_tampil }}@endif</div>
                 @else
                     <div class="garis"></div>
                     <div class="garis"></div>
