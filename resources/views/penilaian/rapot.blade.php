@@ -140,14 +140,15 @@
         @media print {
             body { padding: 0; background: #fff; }
             .tanpa-cetak { display: none !important; }
-            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; padding: 0; }
+            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; padding: 12mm 11mm; }
             .hal + .hal { page-break-before: always; }
-            @page { size: A4 portrait; margin: 12mm 11mm; }
+            /* Kertas A4 penuh + header/footer bawaan browser (tanggal/URL/nomor) tidak ikut tercetak;
+               jarak aman diatur lewat padding .hal di atas. */
+            @page { size: A4 portrait; margin: 0; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
             /* Ukuran cetak dipadatkan supaya SATU santri pas di SATU halaman A4 */
             .kop { padding-bottom: 6px; }
-            .hal { padding: 0; }
             .kop .inisial { width: 42px; height: 42px; font-size: 18px; border-radius: 8px; }
             .kop h1 { font-size: 15px; }
             .kop p { font-size: 10px; }
