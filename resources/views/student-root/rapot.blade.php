@@ -107,44 +107,48 @@
             .tanpa-cetak { display: none !important; }
             .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; min-height: 0; padding: 0; }
             .hal + .hal { page-break-before: always; }
-            /* F4 / Folio = 215 × 330 mm (revisi 14 Des 2026) */
-            @page { size: 215mm 330mm; margin: 9mm 10mm; }
+            /* F4 / Folio = 215 × 330 mm (revisi 14 Des 2026).
+               margin 0 -> kertas dipakai penuh & header/footer bawaan browser
+               (tanggal, URL, nomor halaman pojok kanan bawah) tidak ikut tercetak;
+               jarak aman diatur lewat padding .hal. */
+            @page { size: 215mm 330mm; margin: 0; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .judul { padding: 6px 0 5px; margin-bottom: 8px; }
-            .judul h2 { font-size: 17px; }
-            .judul p { font-size: 11.5px; }
-            .identitas { font-size: 12px; padding: 7px 11px; gap: 2px 16px; grid-template-columns: 1fr 1fr 1fr; }
-            .identitas .k { min-width: 92px; }
-            .judul-bagian { font-size: 13px; margin: 9px 0 5px; }
-            .baris-kartu { gap: 8px; }
+            .hal { padding: 9mm 11mm !important; }
+            .judul { padding: 6px 0 5px; margin-bottom: 9px; }
+            .judul h2 { font-size: 19px; }
+            .judul p { font-size: 12.5px; }
+            .identitas { font-size: 13px; padding: 8px 12px; gap: 2px 16px; grid-template-columns: 1fr 1fr 1fr; }
+            .identitas .k { min-width: 98px; }
+            .judul-bagian { font-size: 14.5px; margin: 8px 0 4px; }
+            .baris-kartu { gap: 9px; }
             .baris-kartu.tiga { grid-template-columns: repeat(3, 1fr); }
             .baris-kartu.dua { grid-template-columns: repeat(2, 1fr); }
-            .kartu { padding: 8px 12px; }
-            .kartu .label { font-size: 10.5px; }
-            .kartu .angka { font-size: 22px; }
-            .kartu .angka small { font-size: 11px; }
-            .kartu .keterangan { font-size: 11px; }
-            .rekap .kanan { font-size: 20px; }
-            .rekap .kanan small { font-size: 12px; }
-            table { font-size: 11.5px; line-height: 1.35; }
-            th, td { padding: 4px 6px; }
-            th { font-size: 9.5px; line-height: 1.2; }
-            .sub { font-size: 9.5px; margin-top: 1px; }
-            .angka-nilai { font-size: 13px; }
-            .tren { margin-bottom: 3px; font-size: 10.5px; gap: 7px; }
-            .tren .bl { width: 64px; }
+            .kartu { padding: 9px 13px; }
+            .kartu .label { font-size: 11.5px; }
+            .kartu .angka { font-size: 25px; }
+            .kartu .angka small { font-size: 12px; }
+            .kartu .keterangan { font-size: 12px; }
+            .rekap .kanan { font-size: 22px; }
+            .rekap .kanan small { font-size: 12.5px; }
+            table { font-size: 12.5px; line-height: 1.35; }
+            th, td { padding: 3px 6px; }
+            th { font-size: 10.5px; line-height: 1.2; }
+            .sub { font-size: 10.5px; margin-top: 1px; }
+            .angka-nilai { font-size: 14px; }
+            .tren { margin-bottom: 3px; font-size: 11.5px; gap: 7px; }
+            .tren .bl { width: 68px; }
             .tren .bar { height: 8px; }
             .tren .bar .p, .tren .bar .m { height: 8px; }
-            .keterangan-bagian { font-size: 10px; margin-top: 4px; }
-            .catatan { padding: 7px 11px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; }
-            .catatan .t { font-size: 10px; margin-bottom: 3px; }
-            .garis { height: 12px; }
-            .ttd { margin-top: 18px; font-size: 12px; }
+            .keterangan-bagian { font-size: 11px; margin-top: 4px; }
+            .catatan { padding: 8px 12px; margin-top: 8px; font-size: 12.5px; line-height: 1.5; }
+            .catatan .t { font-size: 11px; margin-bottom: 3px; }
+            .garis { height: 13px; }
+            .ttd { margin-top: 14px; font-size: 13.5px; }
             /* Ruang tanda tangan dilegakan untuk kertas F4 (revisi 14 Des 2026) */
-            .ttd .ruang { height: 62px; }
+            .ttd .ruang { height: 58px; }
             .ttd .nama { padding-top: 6px; }
-            .ttd .nipa { font-size: 10px; margin-top: 4px; }
-            .kaki { margin-top: 11px; font-size: 10px; padding-top: 6px; }
+            .ttd .nipa { font-size: 11px; margin-top: 4px; }
+            .kaki { margin-top: 8px; font-size: 10.5px; padding-top: 6px; }
         }
 
         /* Aturan HP HANYA untuk layar — jangan sampai ikut aktif saat dicetak
