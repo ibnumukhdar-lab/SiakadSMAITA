@@ -59,7 +59,7 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: "Segoe UI", Tahoma, sans-serif; color: #0f172a; margin: 0; padding: 16px 18px; background: #f1f5f9; }
-        .hal { background: #fff; max-width: 210mm; margin: 0 auto 16px; padding: 14mm 12mm; border-radius: 6px; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+        .hal { background: #fff; max-width: 215mm; min-height: 330mm; margin: 0 auto 16px; padding: 14mm 12mm; border-radius: 6px; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
 
         .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
         .bar .aksi { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -131,7 +131,7 @@
 
         .ttd { display: flex; justify-content: space-between; gap: 14px; margin-top: 16px; font-size: 11px; text-align: center; }
         .ttd .kolom { flex: 1; }
-        .ttd .ruang { height: 52px; }
+        .ttd .ruang { height: 78px; }
         .ttd .nama { font-weight: 700; border-top: 1px solid #94a3b8; padding-top: 3px; }
         .ttd .nipa { font-size: 10px; color: #475569; margin-top: 2px; letter-spacing: .3px; }
 
@@ -140,11 +140,11 @@
         @media print {
             body { padding: 0; background: #fff; }
             .tanpa-cetak { display: none !important; }
-            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; padding: 12mm 11mm; }
+            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; min-height: 0; padding: 12mm 11mm; }
             .hal + .hal { page-break-before: always; }
-            /* Kertas A4 penuh + header/footer bawaan browser (tanggal/URL/nomor) tidak ikut tercetak;
-               jarak aman diatur lewat padding .hal di atas. */
-            @page { size: A4 portrait; margin: 0; }
+            /* Kertas F4 / Folio penuh (215 × 330 mm) + header/footer bawaan browser
+               (tanggal/URL/nomor) tidak ikut tercetak; jarak aman lewat padding .hal. */
+            @page { size: 215mm 330mm; margin: 0; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
             /* Ukuran cetak dipadatkan supaya SATU santri pas di SATU halaman A4 */
@@ -179,9 +179,10 @@
             .catatan { padding: 4px 9px; margin-top: 4px; font-size: 9.5px; line-height: 1.4; }
             .catatan .t { font-size: 9.5px; }
             .garis { height: 8px; }
-            .ttd { margin-top: 4px; font-size: 10px; }
-            .ttd .ruang { height: 21px; }
-            .ttd .nipa { font-size: 9px; margin-top: 1px; }
+            .ttd { margin-top: 10px; font-size: 10.5px; }
+            .ttd .ruang { height: 78px; }
+            .ttd .nama { padding-top: 5px; }
+            .ttd .nipa { font-size: 9.5px; margin-top: 2px; }
             .kaki { margin-top: 4px; font-size: 9px; padding-top: 4px; }
         }
 
