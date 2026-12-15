@@ -131,7 +131,7 @@
 
         .ttd { display: flex; justify-content: space-between; gap: 14px; margin-top: 16px; font-size: 11px; text-align: center; }
         .ttd .kolom { flex: 1; }
-        .ttd .ruang { height: 78px; }
+        .ttd .ruang { height: 88px; }
         .ttd .nama { font-weight: 700; border-top: 1px solid #94a3b8; padding-top: 3px; }
         .ttd .nipa { font-size: 10px; color: #475569; margin-top: 2px; letter-spacing: .3px; }
 
@@ -140,7 +140,7 @@
         @media print {
             body { padding: 0; background: #fff; }
             .tanpa-cetak { display: none !important; }
-            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; min-height: 0; padding: 12mm 11mm; }
+            .hal { box-shadow: none; border-radius: 0; margin: 0; max-width: none; min-height: 0; padding: 9mm 10mm; }
             .hal + .hal { page-break-before: always; }
             /* Kertas F4 / Folio penuh (215 × 330 mm) + header/footer bawaan browser
                (tanggal/URL/nomor) tidak ikut tercetak; jarak aman lewat padding .hal. */
@@ -152,10 +152,10 @@
             .kop .inisial { width: 42px; height: 42px; font-size: 18px; border-radius: 8px; }
             .kop h1 { font-size: 15px; }
             .kop p { font-size: 10px; }
-            .judul { margin: 0 0 5px; padding: 5px 0 4px; }
-            .judul h2 { font-size: 13px; }
-            .judul p { font-size: 10.5px; }
-            .identitas { font-size: 10.5px; padding: 4px 10px; gap: 1px 16px; }
+            .judul { margin: 0 0 7px; padding: 6px 0 5px; }
+            .judul h2 { font-size: 16px; }
+            .judul p { font-size: 11.5px; }
+            .identitas { font-size: 12px; padding: 5px 10px; gap: 2px 16px; }
             .nilai { margin: 6px 0; gap: 8px; }
             .kartu { padding: 6px 10px; }
             .kartu .label { font-size: 10px; }
@@ -163,27 +163,27 @@
             .kartu .meta { font-size: 9.5px; margin-top: 2px; line-height: 1.35; }
             .predikat { width: 24px; height: 24px; font-size: 12.5px; }
             .predikat.kata { width: auto; padding: 0 6px; font-size: 10px; }
-            .judul-tabel { font-size: 10.5px; margin: 4px 0 2px; }
-            table { font-size: 9.5px; margin-bottom: 2px; }
-            th, td { padding: 0.4px 5px; }
-            th { font-size: 9px; }
-            .bar-skor { height: 3px; margin-top: 2px; }
-            .bar-skor span { height: 3px; }
-            tr.baris-info td { font-size: 8.5px; padding: 1px 5px; line-height: 1.3; }
-            .skala { font-size: 8px; margin-top: 1px; }
+            .judul-tabel { font-size: 12.5px; margin: 4px 0 2px; }
+            table { font-size: 11px; line-height: 1.12; margin-bottom: 2px; }
+            th, td { padding: 0.3px 6px; }
+            th { font-size: 10px; }
+            .bar-skor { height: 4px; margin-top: 2px; }
+            .bar-skor span { height: 4px; }
+            tr.baris-info td { font-size: 9.5px; padding: 1px 6px; line-height: 1.25; }
+            .skala { font-size: 9px; margin-top: 2px; }
             .total { padding: 4px 10px; margin-top: 4px; border-width: 1.5px; }
-            .total .t { font-size: 11px; }
-            .total .sub { font-size: 9px; }
-            .total .angka-total { font-size: 20px; }
-            .total .predikat-besar { width: 28px; height: 28px; font-size: 15px; }
-            .catatan { padding: 4px 9px; margin-top: 4px; font-size: 9.5px; line-height: 1.4; }
-            .catatan .t { font-size: 9.5px; }
-            .garis { height: 8px; }
-            .ttd { margin-top: 10px; font-size: 10.5px; }
-            .ttd .ruang { height: 78px; }
+            .total .t { font-size: 12px; }
+            .total .sub { font-size: 10px; }
+            .total .angka-total { font-size: 23px; }
+            .total .predikat-besar { width: 31px; height: 31px; font-size: 16px; }
+            .catatan { padding: 4px 9px; margin-top: 4px; font-size: 11px; line-height: 1.4; }
+            .catatan .t { font-size: 10.5px; }
+            .garis { height: 10px; }
+            .ttd { margin-top: 6px; font-size: 12px; }
+            .ttd .ruang { height: 88px; }
             .ttd .nama { padding-top: 5px; }
-            .ttd .nipa { font-size: 9.5px; margin-top: 2px; }
-            .kaki { margin-top: 4px; font-size: 9px; padding-top: 4px; }
+            .ttd .nipa { font-size: 10.5px; margin-top: 2px; }
+            .kaki { margin-top: 3px; font-size: 10px; padding-top: 4px; }
         }
 
         @media (max-width: 700px) {
