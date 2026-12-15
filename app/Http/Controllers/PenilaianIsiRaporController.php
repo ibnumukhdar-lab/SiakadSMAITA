@@ -10,6 +10,7 @@ use App\Models\PenilaianPeriode;
 use App\Models\PenilaianSesi;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\RekomendasiMutabaah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -185,6 +186,7 @@ class PenilaianIsiRaporController extends Controller
             'modeAdmin' => $modeAdmin,
             'penilaiTarget' => $penilaiId,
             'namaPenilaiTarget' => $namaPenilaiTarget,
+            'rekomendasi' => RekomendasiMutabaah::untukSiswa($siswa, $periode),
             'catatan' => $periode ? CatatanRaport::where('jenis', 'adab')
                 ->where('siswa_id', $siswa->id)
                 ->where('penilaian_periode_id', $periode->id)

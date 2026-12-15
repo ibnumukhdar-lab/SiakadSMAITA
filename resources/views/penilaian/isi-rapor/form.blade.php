@@ -107,6 +107,7 @@
                     'kriteria' => $kriteria['mutabaah'],
                     'jawaban' => $jawaban['mutabaah'] ?? [],
                     'terisi' => $terisiPerJenis['mutabaah'] ?? 0,
+                    'rekomendasi' => $rekomendasi ?? [],
                 ])
 
                 {{-- Catatan musyrif untuk rapor --}}

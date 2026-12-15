@@ -27,9 +27,23 @@
             <div class="text-[11.5px] text-slate-500 mb-2.5">
                 Skala: <strong>1–2 Jarang</strong> · <strong>3 Mulai Sering</strong> · <strong>4 Terbiasa</strong> · <strong>5 Istiqomah</strong>
             </div>
+            @php $adaRekomendasi = ! empty($rekomendasi ?? []); @endphp
+            @if($adaRekomendasi)
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 mb-2.5 text-[11.5px] text-emerald-900">
+                    <span>💡 Rekomendasi dari catatan poin Student Root tersedia untuk <strong>{{ count($rekomendasi) }}</strong> pertanyaan pada periode ini.</span>
+                    <button type="button"
+                            onclick="document.querySelectorAll('.soal-kartu .btn-pakai-rekomendasi').forEach(function(b){var r=b.closest('.soal-kartu').querySelector('input[type=radio][value=&quot;'+b.dataset.skor+'&quot;]'); if(r){r.click();}});"
+                            class="inline-flex items-center justify-center h-7 px-2.5 rounded-lg border border-emerald-300 bg-white text-[11.5px] font-semibold text-emerald-800 hover:bg-emerald-50 transition whitespace-nowrap">
+                        Pakai semua
+                    </button>
+                </div>
+            @endif
         @endif
         @forelse($kriteria as $i => $k)
-            @php $terpilih = (int) ($jawaban[$k->id] ?? 0); @endphp
+            @php
+                $terpilih = (int) ($jawaban[$k->id] ?? 0);
+                $rek = $isMutabaah ? ($rekomendasi[$k->id] ?? null) : null;
+            @endphp
             <div class="soal-kartu border border-slate-200 rounded-xl p-3 sm:p-3.5 {{ $loop->last ? '' : 'mb-2.5' }}">
                 <div class="flex items-start gap-2 mb-2">
                     <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-500">{{ $i + 1 }}</span>
@@ -60,6 +74,19 @@
                     <div data-label-skor class="mt-1.5">
                         <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 text-blue-900 px-2 py-0.5 text-[11.5px] font-semibold {{ $terpilih ? '' : 'hidden' }}">{{ $terpilih ? ($skala[$terpilih] ?? '') : '' }}</span>
                     </div>
+                    @if($rek)
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11.5px] text-emerald-900">
+                            <span>
+                                💡 Rekomendasi Student Root: <strong>skor {{ $rek['skor'] }} ({{ $rek['label'] }})</strong>
+                                · {{ $rek['jumlah'] }} catatan: {{ $rek['rincian'] }}
+                            </span>
+                            <button type="button" data-skor="{{ $rek['skor'] }}"
+                                    onclick="(function(b){var r=b.closest('.soal-kartu').querySelector('input[type=radio][value=&quot;'+b.dataset.skor+'&quot;]'); if(r){r.click();}})(this)"
+                                    class="btn-pakai-rekomendasi inline-flex items-center justify-center h-7 px-2.5 rounded-lg border border-emerald-300 bg-white text-[11.5px] font-semibold text-emerald-800 hover:bg-emerald-50 transition whitespace-nowrap">
+                                Pakai
+                            </button>
+                        </div>
+                    @endif
                 @endif
             </div>
         @empty
