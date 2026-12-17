@@ -38,7 +38,9 @@ class DiniyahRaporController extends Controller
 
         $query = Siswa::query()->whereNull('deleted_at')->where('status', 'Aktif');
 
-        if (! $pengguna->bolehSemuaDiniyah()) {
+        // Pemegang izin cetak-rapot-semua-siswa (Musyrif/Musyrifah) melihat semua santri
+        // di halaman pemilih rapor — hanya untuk MENCETAK, hak isi nilai tetap kamar binaan.
+        if (! $pengguna->bolehSemuaDiniyah() && ! $pengguna->can('cetak-rapot-semua-siswa')) {
             $kamarIds = DB::table('asrama_kamars')->where('musyrif_id', $pengguna->id)->pluck('id')->all();
 
             $anggota = $kamarIds === [] ? [] : DB::table('asrama_members')

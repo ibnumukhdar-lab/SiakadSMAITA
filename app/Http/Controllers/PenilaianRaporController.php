@@ -474,7 +474,8 @@ class PenilaianRaporController extends Controller
 
     /**
      * Siapa yang boleh mencetak rapor SEMUA kamar: Super Admin, Tata Usaha, Kepala Sekolah,
-     * Kepala Diniyah, dan pemegang izin `kelola-sesi-rapor`/`buka-menu-manajemen-kamar`.
+     * Kepala Diniyah, dan pemegang izin `kelola-sesi-rapor`/`buka-menu-manajemen-kamar`/
+     * `cetak-rapot-semua-siswa` (Musyrif/Musyrifah — permintaan Fahri 17 Des 2026).
      */
     private function bolehCetakSemua(): bool
     {
@@ -485,7 +486,8 @@ class PenilaianRaporController extends Controller
             return true;
         }
 
-        return $user->can('kelola-sesi-rapor') || $user->can('buka-menu-manajemen-kamar');
+        return $user->can('kelola-sesi-rapor') || $user->can('buka-menu-manajemen-kamar')
+            || $user->can('cetak-rapot-semua-siswa');
     }
 
     /**

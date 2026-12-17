@@ -235,7 +235,8 @@ class SrRaporController extends Controller
             }
         }
 
-        return false;
+        // Musyrif/musyrifah pemegang izin ini boleh mencetak rapor semua santri (17 Des 2026).
+        return $u->can('cetak-rapot-semua-siswa');
     }
 
     private function grupSaya()

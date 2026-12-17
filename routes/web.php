@@ -493,10 +493,11 @@ Route::middleware(['auth'])->group(function () {
         });
 
         // Rapor berbahasa Arab — semua pemegang buka-menu-diniyah boleh melihat;
-        // cetak dibatasi izin cetak-rapor-diniyah (cakupan santri diatur controller).
-        Route::get('diniyah/rapor', [App\Http\Controllers\DiniyahRaporController::class, 'index'])->name('diniyah.rapor');
-        Route::get('diniyah/rapor/cetak', [App\Http\Controllers\DiniyahRaporController::class, 'cetak'])
-            ->middleware('permission:cetak-rapor-diniyah')->name('diniyah.rapor.cetak');
+        // cetak dibatasi izin cetak-rapor-diniyah atau cetak-rapot-semua-siswa (Musyrif;
+        // cakupan santri diatur controller).
+        Route::get('diniyah/rapor', [DiniyahRaporController::class, 'index'])->name('diniyah.rapor');
+        Route::get('diniyah/rapor/cetak', [DiniyahRaporController::class, 'cetak'])
+            ->middleware('permission:cetak-rapor-diniyah|cetak-rapot-semua-siswa')->name('diniyah.rapor.cetak');
 
         // Pembinaan khusus (pengganti sementara rekap kehadiran di rapor).
         // Cakupan santri & hak mengisi diperiksa di dalam controller.
