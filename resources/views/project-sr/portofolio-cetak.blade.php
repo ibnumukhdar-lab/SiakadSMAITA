@@ -250,7 +250,7 @@
 
 <div class="ttd">
     <div class="kolom">
-        <div>Mengetahui,<br>Kepala {{ $namaSekolah }}</div>
+        <div>Mengetahui,<br>Kepala SMA IT Arafah</div>
         <div class="garis">{{ optional($kepala)->nama ?: 'Fahrizal, M.Pd' }}<span class="kecil">NIPA: {{ optional($kepala)->nipa ?: 'YMA. 0917 071' }}</span></div>
     </div>
     <div class="kolom">
