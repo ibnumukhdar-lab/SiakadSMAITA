@@ -56,6 +56,7 @@
         .ttd { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; font-size: 11.5px; break-inside: avoid; }
         .ttd .kolom { width: 45%; text-align: center; }
         .ttd .garis { margin-top: 44px; border-top: 1px solid #475569; padding-top: 3px; font-weight: 600; }
+        .ttd .kecil { display: block; font-weight: 400; font-size: 10px; color: #475569; margin-top: 2px; }
 
         .kaki { margin-top: 12px; font-size: 10px; color: #94a3b8; text-align: center; }
 
@@ -249,12 +250,12 @@
 
 <div class="ttd">
     <div class="kolom">
-        <div>Menyusun,<br>Mentor Student Root</div>
-        <div class="garis">{{ $project->mentor->name ?? '.............................' }}</div>
+        <div>Mengetahui,<br>Kepala {{ $namaSekolah }}</div>
+        <div class="garis">{{ optional($kepala)->nama ?: 'Fahrizal, M.Pd' }}<span class="kecil">NIPA: {{ optional($kepala)->nipa ?: 'YMA. 0917 071' }}</span></div>
     </div>
     <div class="kolom">
-        <div>Mengetahui,<br>Kepala {{ $namaSekolah }}</div>
-        <div class="garis">.............................</div>
+        <div>Menyusun,<br>Mentor Student Root</div>
+        <div class="garis">{{ $project->mentor->name ?? '.............................' }}@if($project->mentor && $project->mentor->nipa)<span class="kecil">NIPA: {{ $project->mentor->nipa_tampil }}</span>@endif</div>
     </div>
 </div>
 

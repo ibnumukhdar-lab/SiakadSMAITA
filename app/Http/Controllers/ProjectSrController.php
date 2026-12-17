@@ -341,7 +341,20 @@ class ProjectSrController extends Controller
             'rataProject' => $project->rataProject(),
             'jumlahTuntas' => $project->nilaiPerSiswa() ? count(array_filter($project->nilaiPerSiswa(), fn ($n) => ($n['lengkap'] ?? false))) : 0,
             'pengaturan' => \App\Models\Pengaturan::first(),
+            'kepala' => $this->kepalaSekolah(),
         ]);
+    }
+
+    /** Nama + NIPA Kepala Sekolah untuk blok tanda tangan (dari akun ber-role Kepala Sekolah). */
+    private function kepalaSekolah(): ?object
+    {
+        return DB::table('users as u')
+            ->join('model_has_roles as mr', 'mr.model_id', '=', 'u.id')
+            ->join('roles as r', function ($j) {
+                $j->on('r.id', '=', 'mr.role_id')->where('r.name', '=', 'Kepala Sekolah');
+            })
+            ->select('u.name as nama', 'u.nipa')
+            ->first();
     }
 
     /** Rata-rata tiap tahap untuk satu project: [tahap_id => rata]. */
